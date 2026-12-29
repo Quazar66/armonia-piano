@@ -6,6 +6,7 @@
 import { note, chord, chordFingers } from './theory.js';
 import { assignFingering } from './fingering.js';
 import * as audio from './audio.js';
+import { track, at as gesturesAt } from './movimento.js';
 
 export const TAGS = {
   p: 'passaggio', c: 'pass. cromatico', v: 'volta', a: 'appoggiatura', r: 'ritardo', n: 'anticipo',
@@ -93,7 +94,7 @@ export class Dock {
     this.onDone = null; this.onEvent = null; this.onListenEnd = null;
     $('#bListen').onclick = () => { audio.initAudio(); this.mode === 'listen' ? this.stop() : this.listen(); };
     $('#bPractice').onclick = () => { audio.initAudio(); this.mode === 'practice' ? this.stop() : this.practice(); };
-    $('#speed').oninput = (e) => { this.speed = e.target.value / 100; $('#speedOut').textContent = `${e.target.value}%`; };
+    $('#speed').oninput = (e) => { this.slowed = false; this.speed = e.target.value / 100; $('#speedOut').textContent = `${e.target.value}%`; };
     const tog = (id, k, fn) => {
       const b = $(id);
       const paint = () => b.setAttribute('aria-pressed', this[k]);
@@ -103,6 +104,12 @@ export class Dock {
     tog('#bMetro', 'metro'); tog('#bLoop', 'loop');
     tog('#bHints', 'hints', () => this.show(this.i, true));
     tog('#bHands', 'handsOn', () => this.show(this.i, true));
+    this.mov = false; this.track = null; this.t = 0;
+    $('#bMov').hidden = !piano.setMotion; // la tastiera 2D di riserva non ha le mani
+    $('#bMov').onclick = () => { const t = this.mode === 'idle' ? this.i : 0; this.stop(true); this.setMov(!this.mov); this.show(t, true); };
+    $('#mvT').oninput = (e) => this.seek(+e.target.value);
+    $('#mvP').onclick = () => this.gesture(-1);
+    $('#mvN').onclick = () => this.gesture(1);
     $('#handSel').onchange = (e) => { this.sel = e.target.value; const was = this.mode; this.stop(); if (was === 'practice') this.practice(); else this.show(0, true); };
   }
 
@@ -121,7 +128,82 @@ export class Dock {
     this.renderStrip();
     this.piano.resetHands();
     this.fit();
+    this.setMov(!!demo.mov);
+    // gli esempi veloci, nella vista Movimento, partono al rallentatore; il cursore resta libero
+    const quick = this.mov && Math.min(...this.seq.events.map((e) => e.dur)) * 60 / (demo.bpm || 80) < 0.45;
+    if (quick || this.slowed) { this.speed = quick ? 0.5 : 1; this.slowed = quick; $('#speed').value = this.speed * 100; $('#speedOut').textContent = `${this.speed * 100}%`; }
     this.show(0, true);
+  }
+
+  /** vista Movimento: mani continue nel tempo, dito protagonista, frecce e moviola */
+  setMov(on) {
+    on = !!(on && this.seq && this.piano.setMotion);
+    this.mov = on;
+    this.track = on ? track(this.seq) : null;
+    $('#bMov').setAttribute('aria-pressed', on);
+    $('#mov').hidden = !on;
+    document.body.classList.toggle('mov', on);
+    this.piano.setMotion?.(this.track);
+    if (this.seq) this.fit();
+    cancelAnimationFrame(this.raf);
+    if (!on) return;
+    $('#mvT').max = this.seq.len;
+    $('#mvP').hidden = $('#mvN').hidden = !this.track.gestures.length;
+    this.paintMov(0);
+  }
+
+  /** frase e cursore della moviola all'istante t */
+  paintMov(t) {
+    this.t = t;
+    if (document.activeElement !== $('#mvT') || this.mode !== 'idle') $('#mvT').value = t;
+    const gs = gesturesAt(this.track, t).filter((g) => this.seq.hands[g.h]);
+    const two = this.seq.hands.R && this.seq.hands.L;
+    const txt = gs.slice(0, 2).map((g) => `${two ? `<span class="${g.h}">${g.h === 'R' ? 'Destra' : 'Sinistra'}</span> ` : ''}${g.text}`).join('<br>')
+      || (this.track.gestures.length ? 'Trascina il cursore, oppure salta da un gesto all’altro con le frecce.' : 'La mano resta in posizione: ogni dito ha già il suo tasto.');
+    if (txt !== this.movTxt || !$('#mvC').innerHTML) { this.movTxt = txt; $('#mvC').innerHTML = `<span>${txt}</span>`; }
+  }
+
+  /** le mani vanno all'istante t, in ms millisecondi */
+  glide(t, ms) {
+    if (!this.mov) return;
+    this.piano.motionTo(t, ms);
+    cancelAnimationFrame(this.raf);
+    const a = this.t, t0 = performance.now();
+    const f = () => {
+      if (!this.mov) return;
+      const u = ms > 0 ? Math.min(1, (performance.now() - t0) / ms) : 1;
+      this.paintMov(a + (t - a) * u);
+      if (u < 1) this.raf = requestAnimationFrame(f);
+    };
+    f();
+  }
+
+  /** moviola: ferma tutto e mostra l'istante t; la nota suona quando il cursore la incontra */
+  seek(t) {
+    if (this.mode !== 'idle') this.stop(true);
+    const evs = this.seq.events;
+    let i = evs.findLastIndex((e) => e.t <= t + EPS);
+    if (i < 0) i = 0;
+    if (i !== this.i) { audio.initAudio(); this.sound(evs[i], evs[i].attack); }
+    this.i = i;
+    this.show(i, true, t);
+  }
+
+  /** gesto precedente o successivo, al rallentatore */
+  gesture(d) {
+    const T = [...new Set(this.track.gestures.map((g) => g.t))], now = this.gt ?? -1;
+    const cur = this.t;
+    const g = d > 0 ? T.find((t) => t > Math.max(now, cur - 1) + EPS) ?? T[0] : T.findLast((t) => t < (now >= 0 ? now : cur) - EPS) ?? T.at(-1);
+    const G = this.track.gestures.find((x) => x.t === g);
+    this.seek(G.t0 + EPS);
+    this.gt = g;
+    this.slow(G);
+  }
+
+  slow(G) { // mostra il gesto una volta, lentamente, con il suono al momento giusto
+    const ms = 1700, span = G.t1 - G.t0;
+    this.glide(G.t1 - 2 * EPS, ms * 1.4);
+    for (const e of this.seq.events) if (e.t > G.t0 + EPS && e.t < G.t1 - EPS) this.later(() => { this.i = this.seq.events.indexOf(e); this.show(this.i, true, null); this.sound(e, e.attack); }, (ms * 1.4 * (e.t - G.t0)) / span / 1000);
   }
 
   fit() {
@@ -132,6 +214,7 @@ export class Dock {
 
   unload() {
     this.stop(true);
+    this.setMov(false);
     this.demo = this.seq = null;
     $('#bar').hidden = true;
     $('#strip').hidden = true;
@@ -152,6 +235,7 @@ export class Dock {
   stop(silent) {
     this.timers.forEach(clearTimeout);
     this.timers.clear();
+    this.gt = null;
     const was = this.mode;
     this.mode = 'idle';
     audio.stopAll();
@@ -168,7 +252,7 @@ export class Dock {
   }
 
   /** disegna l'evento i su tastiera, mani e striscia */
-  show(i, still) {
+  show(i, still, t) {
     if (!this.seq) return;
     const e = this.seq.events[i];
     if (!e) return;
@@ -180,6 +264,13 @@ export class Dock {
       show: { R: vis && this.handsOn && this.seq.hands.R, L: vis && this.handsOn && this.seq.hands.L },
       nums: true, dur: e.dur * this.beat() * 1000,
     });
+    if (this.mov) {
+      if (t === null) { /* il gesto è già in corso: vedi slow() */ }
+      else if (t !== undefined) this.glide(t, 0);
+      else if (this.mode === 'listen') { this.t = e.t; this.piano.motionTo(e.t, 0); this.glide(e.t + e.dur - 2 * EPS, e.dur * this.beat() * 1000); }
+      else this.glide(e.t, Math.min(700, 260 + 300 * Math.abs(e.t - this.t)));
+      if (this.mode !== 'listen') this.piano.setPlaying(this.mode === 'idle' ? notes.map((n) => n.midi) : []);
+    }
     if (!still) return;
     this.mark(i);
   }

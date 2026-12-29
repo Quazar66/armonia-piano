@@ -3,6 +3,7 @@
 import P1 from '../js/corso1.js'; import P2 from '../js/corso2.js'; import P3 from '../js/corso3.js'; import TEC from '../js/tecnica.js';
 import * as T from '../js/theory.js'; import { build, parseVoice } from '../js/dock.js'; import { GEN, GYM } from '../js/palestra.js';
 import { parse, info, napoletana, SIGLE } from '../js/sigle.js';
+import { track, pose, whiteX } from '../js/movimento.js';
 import { STYLES, PROGS, NEXT, leftHand, propose, analyze, musicXML } from '../js/arrangia.js';
 const out = [], err = (m) => out.push('ERRORE ' + m), warn = (m) => out.push('avviso ' + m);
 let demos = 0, steps = 0, lessons = 0; const ids = new Set();
@@ -32,6 +33,19 @@ for (const p of [...P1, ...P2, ...P3, ...TEC]) for (const l of p.lessons) {
       }
     } catch (x) { err(`${w}: ${x.message}`); } });
 }
+// movimento: ogni nota trova il suo dito sul tasto, senza scatti, e i gesti sono quelli della diteggiatura
+const ngest = {}; let worst = 0;
+const checkMove = (d, w) => { const sq = build(d), tr = track(sq);
+  for (const H of Object.values(tr.hands)) {
+    H.evs.forEach((e) => e.notes.forEach((n) => { const f = pose(H, n.t).f[n.finger]; if (!f.down || Math.abs(f.x - whiteX(n.midi)) > .01) err(`${w} ${H.h}: il ${n.finger} non è su ${n.it} a ${n.t}`); const g = pose(H, n.t - .001).f[n.finger]; if (!H.fingers[n.finger].some((m) => m !== n && Math.abs(m.end - n.t) < .01) && Math.abs(g.x - f.x) > .1) err(`${w} ${H.h}: il ${n.finger} arriva di scatto su ${n.it} a ${n.t}`); }));
+    const dt = .005; let p = pose(H, 0);
+    for (let t = dt; t < sq.len; t += dt) { const q = pose(H, t); if (![q.anchor, q.yaw, q.lift, ...q.f.slice(1).flatMap((f) => [f.x, f.y])].every(Number.isFinite)) { err(`${w}: posa non valida a ${t}`); break; }
+      worst = Math.max(worst, Math.abs(q.anchor - p.anchor)); p = q; }
+  }
+  tr.gestures.forEach((g) => { ngest[g.k] = (ngest[g.k] || 0) + 1; if (!(g.t0 < g.t1) || !g.text) err(`${w}: gesto ${g.k} vuoto`); }); return tr; };
+for (const p of [...P1, ...P2, ...P3, ...TEC]) for (const l of p.lessons) l.steps.forEach((s, i) => { if (s.demo) try { checkMove(s.demo, `${l.id}/${i}`); } catch (x) { err(`movimento ${l.id}/${i}: ${x.message}`); } });
+const ks = (r, l) => checkMove({ r, l }, 'prova').gestures.map((g) => g.k).join();
+if (ks('C4:1 D4:2 E4:3 F4:1 E4:3', '') !== 'sotto,sopra' || ks('', 'E3:3 F3:2 G3:1 A3:3 G3:1') !== 'sopra,sotto' || ks('E4:3 F4:4~v E4:3', '') !== 'volta' || ks('C4:1 D4:2~p E4:3', '') !== 'passaggio' || ks('E4:3 E4:1', '') !== 'cambio' || ks('C4:1 D4:2 E4:3 F4:4 G4:5', '') !== '' || ks('', 'C2:5 C3+E3+G3') !== 'salto' || ks('C4:1 E4:2 G4:3', '') !== '' || ks('D4:2 G4:4', '') !== 'espansione' || ks('G4:5 E4:1', '') !== 'contrazione') err('gesti riconosciuti male');
 // scale: gradi giusti, pollice mai sui neri, un solo 4 per ottava (o 4 finale)
 for (const [t, ks] of [['magg', T.KEYS.magg], ['min', T.KEYS.min], ['arm', T.KEYS.min], ['mel', T.KEYS.min]]) for (const k of ks) for (const h of 'RL') for (const octs of [1, 2]) try {
   const v = parseVoice(T.scaleSeq(k, t, h, { octs, down: false }), h).evs.map((e) => e.notes[0]);
@@ -64,5 +78,5 @@ for (const mode of ['magg', 'min']) for (const k of T.KEYS[mode]) { for (const g
       const xml = new DOMParser().parseFromString(musicXML({ title: 'a & b', key: k, mode, bpm: 80, degs, r: m.map((x) => x.n + '/' + x.d).join(' '), l }), 'text/xml'); if (xml.querySelector('parsererror')) err('xml');
       xml.querySelectorAll('measure').forEach((me) => { for (const st of ['1', '2']) { let u = 0; me.querySelectorAll('note').forEach((n) => { if (n.querySelector('staff').textContent === st && !n.querySelector('chord')) u += +n.querySelector('duration').textContent; }); if (u !== 8) err(`xml battuta ${u}`); } });
     } catch (x) { err(`${k} ${mode} ${p[0]} ${s}: ${x.message}`); } } }
-document.getElementById('o').textContent = `sigle ${nsig}, lezioni ${lessons}, passi ${steps}, esempi ${demos}, melodie ${mel} ${JSON.stringify(tags)}\nerrori ${out.filter((x) => x[0] === 'E').length}\n` + [...new Set(out)].join('\n') + '\nFINE';
+document.getElementById('o').textContent = `gesti ${JSON.stringify(ngest)}, sigle ${nsig}, lezioni ${lessons}, passi ${steps}, esempi ${demos}, melodie ${mel} ${JSON.stringify(tags)}\nerrori ${out.filter((x) => x[0] === 'E').length}\n` + [...new Set(out)].join('\n') + '\nFINE';
 </script></html>

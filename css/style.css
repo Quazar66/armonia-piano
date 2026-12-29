@@ -103,6 +103,13 @@ dl { display: grid; grid-template-columns: minmax(130px, 210px) minmax(0, 60ch);
 .num[data-hand=R] { background: var(--R); } .num[data-hand=L] { background: var(--L); } .num.acc { opacity: .6; } .num[hidden] { display: none; }
 .p3d-overlay .mk { position: absolute; transform: translate(-50%, -50%); font-size: 12px; font-weight: 700; color: #0c3f34; } .p3d-overlay .mk:not(:empty) { background: rgba(255,255,255,.88); border-radius: 4px; padding: 0 3px; line-height: 17px; }
 
+/* vista Movimento */
+#mov { display: flex; align-items: center; gap: 6px 10px; padding: 6px 12px; background: #1b1d22; border-top: 1px solid #2c3037; }
+#mvT { flex: 0 1 260px; min-width: 110px; accent-color: #d2415f; } #mvC { flex: 1; margin: 0; height: 3.1em; overflow: hidden; display: flex; flex-direction: column; justify-content: center; font-size: .98rem; line-height: 1.5; } #mvC .R { color: #8fbcff; } #mvC .L { color: #ffb062; }
+.mov #piano { height: clamp(210px, 40vh, 440px); }
+svg.mv { position: absolute; inset: 0; width: 100%; height: 100%; } .mv path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .mv text { font-size: 15px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.mv .R path { stroke: #0f56c0; } .mv .R text { fill: #0f56c0; } .mv .L path { stroke: #b85a00; } .mv .L text { fill: #a04e00; } .mv .np path { stroke: #7c36c2; } .mv .np text { fill: #7c36c2; }
+
 /* tastiera 2D di riserva */
 .keyboard { overflow-x: auto !important; } .kb-inner { position: relative; height: 100%; margin: 0 auto; }
 .key { position: absolute; top: 0; touch-action: none; user-select: none; cursor: pointer; } .key.white { height: 100%; background: #f6f5f1; border: 1px solid #8a8f96; border-radius: 0 0 5px 5px; } .key.black { height: 60%; background: #17181b; z-index: 2; border-radius: 0 0 4px 4px; }
@@ -122,6 +129,7 @@ dialog { border: 0; border-radius: 12px; padding: 20px 24px; max-width: min(500p
 @media (max-width: 900px) { .lesson { display: block; } .steps { display: none; } .crumb { display: block; } }
 @media (max-width: 700px) {
   #top { flex-wrap: wrap; padding-top: 6px; } .brand { flex: 1; } #nav { order: 3; flex: 1 0 100%; margin: 0 -8px; } #nav a { padding: 7px 9px; }
+  #mov { flex-wrap: wrap; } #mvT { flex: 1; } #mvC { flex: 1 0 100%; height: 4.6em; font-size: .9rem; } .mov #piano { height: clamp(180px, 30vh, 280px); }
   main { padding: 12px 14px; } h1 { font-size: 1.35rem; } .txt { font-size: 1rem; }
   #bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } #bar > * { flex: none; } #bar .grow { display: none; } #piano { height: clamp(140px, 26vh, 240px); }
   dl { grid-template-columns: 1fr; } dd { border: 0; padding-top: 0; }

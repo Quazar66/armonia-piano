@@ -22,6 +22,8 @@ poi «Installa app» o «Aggiungi alla schermata Home».
 - **Componi**: accordi con suggerimenti, melodia nota a nota con analisi (reale, passaggio, volta...), salvataggio,
   esportazione MusicXML da aprire in Piano Spartiti.
 - **Atlante**: tutte le scale maggiori e minori con le dita, accordi e rivolti. **Glossario**: termini.
+- **Movimento**: mani continue e trasparenti, dito protagonista colorato, frecce, moviola e spiegazione del gesto (passaggio e scavalco del
+  pollice, volta, contrazione, espansione, cambio dito, salto). Si apre da sola nelle lezioni in cui il gesto conta; altrove c'è il pulsante.
 - **Sigle**: guida alla lettura delle sigle (triadi, sus, add, settime, none, undicesime, tredicesime, alterati, barra) e sesta napoletana.
 
 Ogni esempio si ascolta («Ascolta») e si suona («Suona tu»: l'app aspetta la nota giusta), anche a mani separate e più lento.
@@ -43,6 +45,7 @@ js/theory.js                 note, scale, accordi, gradi, diteggiature
 js/dock.js                   lettore, esercizio "Suona tu", striscia delle note
 js/palestra.js               domande ed esercizi generati
 js/arrangia.js               accompagnamenti, analisi e proposta di melodie, MusicXML
+js/movimento.js              posizione di mano e dita nel tempo e riconoscimento dei gesti
 js/sigle.js                  lettura delle sigle degli accordi
 js/lab.js                    Atlante, Improvvisa, Componi, circolo delle quinte, Glossario
 js/piano3d.js, models/       pianoforte e mani 3D (da Piano Spartiti; licenze nelle cartelle)

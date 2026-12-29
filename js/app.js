@@ -22,6 +22,9 @@ for (const [track, parts] of Object.entries(TRACKS)) {
 // a fine lezione di armonia, che cosa studiare in parallelo nella tecnica
 const PAIR = { mano: 'postura', ritmo: 'cinquedita', maggiore: 'pollice', minore: 'ditescale', quinte: 'cromatica', triadi: 'arpeggi', rivolti: 'accorditecnica', duemani: 'tocco', progressioni: 'pedale', passaggio: 'collegare', volta: 'abbellimenti', cromatico: 'transizioni', formule: 'metodo' };
 
+// lezioni in cui il movimento conta più delle note: si aprono nella vista Movimento
+const MOV = new Set(['pollice', 'ditescale', 'cromatica', 'arpeggi', 'abbellimenti', 'transizioni', 'passaggio', 'volta']);
+
 // ---------------- dati salvati ----------------
 const KEY = 'armonia-piano-1';
 let store;
@@ -75,7 +78,7 @@ function lesson(id, i) {
     const m = ms.map((x) => x.midi);
     piano.setRange(Math.min(...m) - 5, Math.max(...m) + 5);
   }
-  if (s.demo) dock.load(s.demo);
+  if (s.demo) dock.load({ mov: MOV.has(id), ...s.demo });
   else if (!s.show) piano.setRange(48, 84);
   const x = $('#extra');
   if (s.circle) circle(x, env);

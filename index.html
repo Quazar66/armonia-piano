@@ -32,9 +32,14 @@
       <span id="demoTitle"></span><span id="result" role="status"></span><span class="grow"></span>
       <select id="handSel" aria-label="Quali mani suoni"><option value="both">Due mani</option><option value="R">Solo destra</option><option value="L">Solo sinistra</option></select>
       <label class="spd">Velocità <input type="range" id="speed" min="30" max="150" step="5" value="100"><output id="speedOut">100%</output></label>
-      <button class="tg" id="bMetro">Metronomo</button><button class="tg" id="bLoop">Ripeti</button><button class="tg" id="bHints">Aiuti</button><button class="tg" id="bHands">Mani</button>
+      <button class="tg" id="bMetro">Metronomo</button><button class="tg" id="bLoop">Ripeti</button><button class="tg" id="bHints">Aiuti</button><button class="tg" id="bHands">Mani</button><button class="tg" id="bMov" aria-pressed="false">Movimento</button>
     </div>
     <div id="strip" hidden></div>
+    <div id="mov" hidden>
+      <button class="tg" id="mvP" aria-label="Gesto precedente">◀ Gesto</button><button class="tg" id="mvN" aria-label="Gesto successivo">Gesto ▶</button>
+      <input type="range" id="mvT" min="0" max="4" step="0.01" value="0" aria-label="Moviola: scorri il movimento">
+      <p id="mvC" aria-live="off"></p>
+    </div>
     <div id="piano"></div>
   </section>
 

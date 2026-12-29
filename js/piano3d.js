@@ -6,6 +6,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { isBlack } from './fingering.js';
+import { pose, at as gesturesAt, whiteX, OFF } from './movimento.js';
 
 // --- misure reali in metri ---
 const LO = 21, HI = 108;            // La0 … Do8
@@ -14,8 +15,6 @@ const WL = 0.15;                    // lunghezza tasto bianco
 const BW = 0.0128, BL = 0.095;      // tasto nero
 const BH = 0.011;                   // il nero sporge sopra il bianco
 const WHITE_NAMES = { 0: 'Do', 2: 'Re', 4: 'Mi', 5: 'Fa', 7: 'Sol', 9: 'La', 11: 'Si' };
-// posizione naturale dei polpastrelli rispetto al pollice (in tasti bianchi)
-const OFF = [0, 0, 1.15, 2.1, 3.0, 3.85];
 // profondità del polpastrello sul tasto bianco (il pollice e il mignolo suonano più vicini al bordo)
 const TIPZ = [0, -0.006, -0.03, -0.032, -0.03, -0.02];
 const FNAME = [null, 'thumb', 'index-finger', 'middle-finger', 'ring-finger', 'pinky-finger'];
@@ -245,6 +244,8 @@ export class Piano3D {
     const back = d.clone().negate().addScaledVector(dorsalM, -0.3).normalize();
     const ax = l.clone().addScaledVector(back, -l.dot(back)).normalize();
     const az = v3().crossVectors(ax, back);
+    // un secondo guscio con le sole dita da mettere in evidenza (vista Movimento)
+    const focus = this.focusMesh(gscene, h);
     const armBasis = new THREE.Matrix4().makeBasis(ax, back, az);
     arm.quaternion.setFromRotationMatrix(armBasis);
     arm.position.copy(wristP).addScaledVector(d, 0.016);
@@ -259,7 +260,7 @@ export class Piano3D {
     // il dorso: c per la destra, -c per la sinistra (mano specchiata)
     const dorsalLocal = (h === 'R' ? c.clone() : c.clone().negate());
 
-    const H = { h, root, bones, skin, dorsalLocal, knuckleLocal, s, fingers: [], targets: [], goals: [], pos: v3(), goalPos: v3(), adj: v3(), visible: false, acc: false };
+    const H = { h, focus, baseQ: root.quaternion.clone(), root, bones, skin, dorsalLocal, knuckleLocal, s, fingers: [], targets: [], goals: [], pos: v3(), goalPos: v3(), adj: v3(), visible: false, acc: false };
     root.visible = false;
     // dati di riposo per ogni dito
     for (let f = 1; f <= 5; f++) {
@@ -348,8 +349,156 @@ export class Piano3D {
     if (opts.nums !== undefined) this.nums = opts.nums;
     if (opts.dur) this.dur = opts.dur;
     if (!this.hands) return;
+    if (this.mot) { this.kick(); return; } // vista Movimento: le mani seguono il tempo, non la singola nota
     for (const h of ['R', 'L']) this.planHand(h, true);
     this.kick();
+  }
+
+  // ---------------- vista Movimento ----------------
+  /** triangoli del guscio divisi per dito, per colorarne uno alla volta */
+  focusMesh(gscene, h) {
+    let src = null;
+    gscene.traverse((o) => { if (o.isSkinnedMesh) src ||= o; });
+    if (!src) return null;
+    const g = src.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, idx = g.index;
+    const fingerOf = src.skeleton.bones.map((b) => (/phalanx|tip|thumb-meta/.test(b.name) ? FNAME.findIndex((n) => n && b.name.startsWith(n)) : 0));
+    const vf = [];
+    for (let v = 0; v < si.count; v++) {
+      const w = [0, 0, 0, 0, 0, 0];
+      for (let k = 0; k < 4; k++) w[Math.max(0, fingerOf[si.getComponent(v, k)] ?? 0)] += sw.getComponent(v, k);
+      vf[v] = w.indexOf(Math.max(...w));
+    }
+    const tris = [null, [], [], [], [], []];
+    for (let i = 0; i < idx.count; i += 3) {
+      const a = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)], f = vf[a[0]];
+      if (f && a.every((v) => vf[v] === f)) tris[f].push(...a);
+    }
+    const geo = new THREE.BufferGeometry();
+    for (const [n, a] of Object.entries(g.attributes)) geo.setAttribute(n, a);
+    const mat = new THREE.MeshStandardMaterial({ color: h === 'R' ? '#2f7df0' : '#f08a1c', roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const m = new THREE.SkinnedMesh(geo, mat);
+    m.frustumCulled = false;
+    m.visible = false;
+    src.parent.add(m);
+    m.position.copy(src.position); m.quaternion.copy(src.quaternion); m.scale.copy(src.scale);
+    m.bind(src.skeleton, src.bindMatrix);
+    return { m, tris, key: '' };
+  }
+
+  setFocus(H, fingers) {
+    const F = H.focus;
+    if (!F) return;
+    const key = fingers.join('');
+    if (key !== F.key) { F.key = key; F.m.geometry.setIndex(fingers.flatMap((f) => F.tris[f])); }
+    F.m.visible = fingers.length > 0;
+  }
+
+  /** tr: traccia di movimento.js oppure null per tornare alla vista normale */
+  setMotion(tr) {
+    this.mot = tr ? { tr, t: 0, run: null } : null;
+    if (this.hands) for (const h of ['R', 'L']) {
+      const H = this.hands[h];
+      H.root.quaternion.copy(H.baseQ);
+      H.adj.set(0, 0, 0);
+      this.setFocus(H, []);
+      if (!tr) { H.visible = false; H.skin.opacity = 1; H.targets = H.targets.map((x) => x && v3().set(x.x, x.y, x.z)); }
+    }
+    this.handsData = { R: null, L: null };
+    this.drawArrows([]);
+    this.placeCamera();
+    this.kick();
+  }
+
+  /** porta le mani all'istante t (in battiti); ms > 0 = ci arriva con un movimento continuo */
+  motionTo(t, ms = 0) {
+    if (!this.mot) return;
+    if (ms > 0) this.mot.run = { from: this.mot.t, to: t, at: performance.now(), ms };
+    else { this.mot.t = t; this.mot.run = null; }
+    this.kick();
+  }
+
+  stepMotion(dt, now) {
+    const M = this.mot;
+    if (M.run) {
+      const u = clamp((now - M.run.at) / M.run.ms, 0, 1);
+      M.t = M.run.from + (M.run.to - M.run.from) * u;
+      if (u >= 1) M.run = null;
+    }
+    let moving = !!M.run;
+    const X0 = this.keyX(24), kx = (w) => X0 + (w - whiteX(24)) * WW; // tasti bianchi -> metri
+    const gs = gesturesAt(M.tr, M.t).filter((g) => this.show[g.h]);
+    for (const h of ['R', 'L']) {
+      const H = this.hands[h], tr = M.tr.hands[h];
+      H.visible = H.root.visible = !!(tr && this.show[h]);
+      if (!H.visible) continue;
+      const p = pose(tr, M.t), dir = tr.dir;
+      H.acc = false;
+      H.skin.color.set('#e7b296');
+      const g = gs.filter((x) => x.h === h);
+      H.skin.opacity = 0.42;
+      const nowDown = [1, 2, 3, 4, 5].filter((f) => p.f[f].down);
+      const lead = g.length ? [...new Set(g.map((x) => x.finger))] : gs.length ? [] : nowDown;
+      this.setFocus(H, lead.sort());
+      let sx = 0;
+      for (let f = 1; f <= 5; f++) sx += kx(p.anchor + dir * OFF[f]) - H.restX[f];
+      H.pos.set(sx / 5, 0.054 + 0.006 * p.black + 0.022 * p.lift, 0.002 - 0.034 * p.black);
+      H.placed = true;
+      H.root.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), p.yaw * 0.26).multiply(H.baseQ);
+      for (let f = 1; f <= 5; f++) {
+        const q = p.f[f], F = H.fingers[f], T = H.targets[f] ||= v3();
+        T.set(kx(q.x), q.black * BH + 0.0055 + 0.0135 * q.y + 0.02 * p.lift * (q.down ? 0 : 1), this.tipZ(f, false) * (1 - q.black) + this.tipZ(f, true) * q.black);
+        F.down = q.down; F.midi = q.midi;
+      }
+      // la mano si sposta quanto serve perché il dito che suona arrivi davvero al tasto
+      const place = () => {
+        H.root.position.set(0, 0, 0);
+        H.root.updateMatrixWorld(true);
+        const kW = H.knuckleLocal.clone().applyMatrix4(H.root.matrixWorld);
+        H.root.position.copy(H.pos).add(H.adj).sub(kW);
+        H.root.updateMatrixWorld(true);
+        for (let f = 1; f <= 5; f++) this.solveFinger(H, f, H.targets[f]);
+      };
+      place();
+      const err = v3(), tp = v3();
+      nowDown.forEach((f) => { H.fingers[f].tip.getWorldPosition(tp); err.add(H.targets[f].clone().sub(tp)); });
+      if (nowDown.length) err.divideScalar(nowDown.length);
+      const k = 1 - Math.exp(-dt / 0.05);
+      if (err.length() > 0.0006) { H.adj.addScaledVector(err, k); H.adj.set(clamp(H.adj.x, -0.05, 0.05), clamp(H.adj.y, -0.022, 0.01), clamp(H.adj.z, -0.035, 0.03)); moving = true; place(); }
+    }
+    this.drawArrows(gs);
+    return moving;
+  }
+
+  /** frecce dei gesti: sotto = curva verso chi suona, sopra = curva verso il leggio */
+  drawArrows(gs) {
+    if (!this.svg) {
+      if (!gs.length) return;
+      this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      this.svg.setAttribute('class', 'mv');
+      this.overlay.appendChild(this.svg);
+    }
+    const w = this.el.clientWidth, h = this.el.clientHeight;
+    const P = (x, y, z) => { const p = new THREE.Vector3(x, y, z).project(this.camera); return [(p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h]; };
+    const arc = (g, m1, m2, up, cls, label) => {
+      const x1 = this.keyX(m1), x2 = this.keyX(m2), z = up ? -0.05 : 0.004, bend = up ? -0.062 : 0.05;
+      const a = P(x1, 0.004, z), b = P(x2, 0.004, z), c = P((x1 + x2) / 2, 0.004, z + bend);
+      const ang = Math.atan2(b[1] - c[1], b[0] - c[0]), tip = (o) => `${b[0] - 11 * Math.cos(ang + o)} ${b[1] - 11 * Math.sin(ang + o)}`;
+      const top = [(a[0] + 2 * c[0] + b[0]) / 4, (a[1] + 2 * c[1] + b[1]) / 4];
+      return `<g class="${cls}"><path d="M${a} Q${c} ${b}"/><path d="M${tip(0.5)} L${b} L${tip(-0.5)}"/>${label ? `<text x="${top[0]}" y="${top[1] + (up ? -9 : 18)}">${label}</text>` : ''}</g>`;
+    };
+    this.svg.innerHTML = gs.map((g) => {
+      const f = g.finger;
+      if (g.k === 'sotto') {
+        const from = this.mot.tr.hands[g.h].fingers[1].findLast((n) => n.t < g.t - 1e-4);
+        const near = from && Math.abs(from.x - g.b.x) < 6 && from.midi !== g.b.midi ? from.midi : g.a.midi;
+        return arc(g, near, g.b.midi, false, g.h, '1 sotto');
+      }
+      if (g.k === 'sopra') return arc(g, g.a.midi, g.b.midi, true, g.h, `${f} sopra`);
+      if (g.k === 'volta') return arc(g, g.a.midi, g.b.midi, true, 'np', 'va') + arc(g, g.b.midi, g.c.midi, false, 'np', 'torna');
+      if (g.k === 'passaggio') return arc(g, g.a.midi, g.b.midi, true, 'np', '') + arc(g, g.b.midi, g.c.midi, true, 'np', '');
+      if (g.k === 'cambio') return '';
+      return arc(g, g.a.midi, g.b.midi, true, g.h, { salto: 'salto', espansione: 'si apre', contrazione: 'si chiude' }[g.k]);
+    }).join('');
   }
 
   // ---------------- pianificazione della posa ----------------
@@ -518,10 +667,11 @@ export class Piano3D {
       }
     }
     if (!this.hands) return moving;
+    if (this.mot) moving = this.stepMotion(dt, pnow) || moving;
     // mani
     const tauHand = clamp(this.dur / 1000 * 0.3, 0.05, 0.16);
     const tauF = clamp(this.dur / 1000 * 0.18, 0.025, 0.07);
-    for (const h of ['R', 'L']) {
+    if (!this.mot) for (const h of ['R', 'L']) {
       const H = this.hands[h];
       H.root.visible = H.visible;
       if (!H.visible) continue;
@@ -611,7 +761,7 @@ export class Piano3D {
     const F = H.fingers[f];
     const thumb = f === 1;
     const L = thumb
-      ? { abd: 0.75, f1: [-0.7, 0.85], f2: [-0.4, 0.95], c: 0.6 }
+      ? { abd: this.mot ? 1.15 : 0.75, f1: [-0.7, 0.85], f2: [-0.4, 0.95], c: 0.6 }
       : { abd: f === 5 ? 0.55 : f === 2 ? 0.36 : 0.26, f1: [-0.3, 1.35], f2: [0.05, 1.6], c: 0.66 };
     F.joints.forEach((j, i) => j.quaternion.copy(F.rest[i]));
     F.joints[0].updateMatrixWorld(true);
@@ -682,10 +832,10 @@ export class Piano3D {
     const a = w / h;
     const t = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
     // vista dall'alto (quasi a piombo): i tasti premuti restano visibili oltre le punte delle dita
-    const elev = THREE.MathUtils.degToRad(74);
+    const elev = THREE.MathUtils.degToRad(this.mot ? 52 : 74); // Movimento: più bassa, si vede chi passa sopra e chi sotto
     const lo = this.keyX(clamp(this.view.lo, LO, HI)) ?? -0.3, hi = this.keyX(clamp(this.view.hi, LO, HI)) ?? 0.3;
     // larghezza: l'estensione del brano (almeno 2 ottave e mezzo) riempie lo schermo
-    const want = Math.max(Math.abs(hi - lo) + WW * 3, WW * 18);
+    const want = Math.max(Math.abs(hi - lo) + WW * 3, WW * (this.mot ? 13 : 18));
     const maxW = Math.min(this.totalW + 0.02, (w / 15) * WW); // tasti bianchi di almeno ~15 px
     const viewW = clamp(want, 0.3, maxW);
     let D = viewW / (2 * t * a);
