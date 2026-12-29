@@ -13,10 +13,11 @@ try {
   for (let k = 0; !D.body.dataset.ready; k++) { if (k > 200) throw new Error('app non pronta: ' + D.body.innerText.slice(0, 200)); await wait(50); }
   const { noteOn, dock, quiz, LESSONS, store } = W.__t, go = async (h) => { W.location.hash = h; await wait(30); };
   const later = dock.later.bind(dock); if (Q.get('p') !== 'lab') dock.later = (fn, s) => later(fn, s / 20); // attese brevi, stessa logica
-  let done = 0, gens = 0, qs = 0;
+  let done = 0, gens = 0, qs = 0, figs = 0;
   for (const [ix, L] of Object.values(LESSONS).entries()) if (Q.get('p') !== 'lab' && (part < 0 || ix % parts === part)) for (let i = 0; i < L.steps.length; i++) {
     const s = L.steps[i], w = `${L.id}/${i}`; await go(`#/l/${L.id}/${i}`);
     if ($('article h1')?.textContent !== s.h) { out(`ERRORE pagina ${w}`); continue; }
+    if (s.fig) { figs += s.fig.length; if (D.querySelectorAll('#figs svg, #figs .tens').length !== s.fig.length) out('ERRORE schemi ' + w); for (const b of D.querySelectorAll('#figs [data-play], #figs .iv')) { b.dispatchEvent(new W.MouseEvent('click', { bubbles: true })); if (b.matches('.iv') && !b.classList.contains('on')) out('ERRORE schema muto ' + w); } for (const e of D.querySelectorAll('#figs select')) for (const v of [...e.options].map((x) => x.value)) { e.value = v; e.dispatchEvent(new W.Event('change')); if (!$('#figs svg')) out('ERRORE schema ' + w + ' ' + v); } }
     if (s.demo) { // suona tutto giusto, con un errore voluto all'inizio
       let res = null; dock.onDone = (p) => (res = p); dock.speed = 40; $('#bPractice').click(); noteOn(22, 'midi');
       for (let g = 0; g < 4000 && res === null; g++) { if (dock.want?.length) [...dock.want].forEach((n) => noteOn(n.midi, 'midi')); await wait(4); }
@@ -31,7 +32,7 @@ try {
     if (s.q) { $(`[data-o="${quiz.active.q.a}"]`).click(); if (!quiz.active.done) out('ERRORE domanda ' + w); qs++; }
     if (s.lab) { $('#toLab').click(); await wait(30); if (!$('main h1') || $('article')) out('ERRORE lab ' + w); }
   }
-  out(`esercizi completati ${done}, domande generate ${gens}, domande ${qs}, lezioni segnate ${Object.values(store.done).filter((x) => x.ok).length}`);
+  out(`esercizi completati ${done}, domande generate ${gens}, domande ${qs}, schemi ${figs}, lezioni segnate ${Object.values(store.done).filter((x) => x.ok).length}`);
   if (!Q.has('p') || Q.get('p') === 'lab') {
   for (let i = 0; i < 20; i++) { await go(`#/palestra/${i}`); if (i < 19 && !quiz.active && i < 18) out('ERRORE palestra ' + i); }
   // improvvisa

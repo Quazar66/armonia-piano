@@ -9,6 +9,7 @@ import { GEN, GYM, Quiz } from './palestra.js';
 import { makePiano } from './piano.js';
 import { MidiInput, MicInput } from './input.js';
 import { sigle } from './sigle.js';
+import { schemi } from './schemi.js';
 import { atlante, improvvisa, componi, glossario, circle } from './lab.js';
 
 const $ = (s) => document.querySelector(s);
@@ -65,9 +66,9 @@ function lesson(id, i) {
   const pair = last && PAIR[id] && !store.done[PAIR[id]]?.ok ? LESSONS[PAIR[id]] : null;
   main.innerHTML = `<div class="lesson"><nav class="steps" aria-label="Passi della lezione"><a class="back" href="${L.track === 'armonia' ? '#/' : '#/tecnica'}">‹ ${L.part.t}</a><b>${L.t}</b>
       <ol>${L.steps.map((x, k) => `<li><a href="#/l/${id}/${k}" ${k === i ? 'aria-current="step"' : ''}>${x.h}</a></li>`).join('')}</ol></nav>
-    <article><p class="crumb">${L.t} · passo ${i + 1} di ${L.steps.length}</p><h1>${s.h}</h1>${s.p ? `<p class="txt">${s.p}</p>` : ''}
+    <article><p class="crumb">${L.t} · passo ${i + 1} di ${L.steps.length}</p><h1>${s.h}</h1>${s.fig ? '<div class="two"><div>' : ''}${s.p ? `<p class="txt">${s.p}</p>` : ''}
       ${s.rule ? `<p class="rule">${s.rule}</p>` : ''}
-      <div id="extra"></div>
+      <div id="extra"></div>${s.fig ? '</div><div id="figs"></div></div>' : ''}
       ${s.lab ? '<button class="btn pri" id="toLab">Apri il laboratorio</button>' : ''}
       ${pair ? `<p class="pair">Da abbinare in Tecnica: <a href="#/l/${pair.id}/0">${pair.t}</a></p>` : ''}
       <div class="nav">${i ? `<a class="btn" href="#/l/${id}/${i - 1}">Indietro</a>` : '<span></span>'}
@@ -81,6 +82,7 @@ function lesson(id, i) {
   if (s.demo) dock.load({ mov: MOV.has(id), ...s.demo });
   else if (!s.show) piano.setRange(48, 84);
   const x = $('#extra');
+  if (s.fig) schemi($('#figs'), env, s.fig);
   if (s.circle) circle(x, env);
   if (s.q) quiz.ask(x, { ...s.q }, () => {});
   if (s.gen) series(x, s.gen[0], s.gen[1], s.gen[2]);

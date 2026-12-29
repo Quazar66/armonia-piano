@@ -31,6 +31,21 @@ const COL = {
   ok: new THREE.Color('#18a34a'), bad: new THREE.Color('#dc2626'),
 };
 
+const BG = new THREE.Color('#0c0d10'), BG_MOV = new THREE.Color('#aeb9c4');
+/** mano "a disegno" per la vista Movimento: contorno netto e interno quasi vuoto, senza luci né ombre */
+function outlineMaterial() {
+  const m = new THREE.MeshStandardMaterial({ transparent: true, toneMapped: false });
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+      float rim = 1.0 - abs(dot(normalize(vViewPosition), normalize(normal)));
+      float line = smoothstep(0.5, 0.78, rim);
+      outgoingLight = mix(vec3(0.95, 0.72, 0.56), vec3(0.20, 0.07, 0.03), line);
+      diffuseColor.a = mix(0.20, 0.95, line);
+      #include <opaque_fragment>`);
+  };
+  return m;
+}
+
 const v3 = () => new THREE.Vector3();
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -73,7 +88,7 @@ export class Piano3D {
     this.el.appendChild(this.overlay);
 
     const sc = new THREE.Scene();
-    sc.background = new THREE.Color('#0c0d10');
+    sc.background = BG;
     this.scene = sc;
     // angolo stretto e telecamera lontana: quasi una vista frontale, i tasti neri ai lati non coprono i bianchi
     this.camera = new THREE.PerspectiveCamera(8, 2, 0.1, 30);
@@ -142,7 +157,7 @@ export class Piano3D {
       this.keys.set(m, { m, black, x, pivot, mesh, mat, angle: 0 });
     }
     // corpo del pianoforte: piano dei tasti, listello frontale, leggio/cassa dietro
-    const dark = new THREE.MeshStandardMaterial({ color: '#0b0b0c', roughness: 0.22, metalness: 0.1 });
+    const dark = this.dark = new THREE.MeshStandardMaterial({ color: '#0b0b0c', roughness: 0.22, metalness: 0.1 });
     const bed = new THREE.Mesh(new THREE.BoxGeometry(this.totalW + 0.1, 0.03, WL + 0.06), dark);
     bed.position.set(0, -0.037, -WL / 2 - 0.01);
     bed.receiveShadow = true;
@@ -260,7 +275,10 @@ export class Piano3D {
     // il dorso: c per la destra, -c per la sinistra (mano specchiata)
     const dorsalLocal = (h === 'R' ? c.clone() : c.clone().negate());
 
-    const H = { h, focus, baseQ: root.quaternion.clone(), root, bones, skin, dorsalLocal, knuckleLocal, s, fingers: [], targets: [], goals: [], pos: v3(), goalPos: v3(), adj: v3(), visible: false, acc: false };
+    const H = { h, focus, arm, solid: [], baseQ: root.quaternion.clone(), root, bones, skin, dorsalLocal, knuckleLocal, s, fingers: [], targets: [], goals: [], pos: v3(), goalPos: v3(), adj: v3(), visible: false, acc: false };
+    gscene.traverse((o) => { if (o.isMesh && o !== arm && o !== focus?.m) H.solid.push(o); });
+    H.ghost = outlineMaterial();
+    H.pre = new THREE.MeshBasicMaterial({ colorWrite: false }); // solo profondità: l'interno della mano non si disegna su sé stesso
     root.visible = false;
     // dati di riposo per ogni dito
     for (let f = 1; f <= 5; f++) {
@@ -375,7 +393,7 @@ export class Piano3D {
     }
     const geo = new THREE.BufferGeometry();
     for (const [n, a] of Object.entries(g.attributes)) geo.setAttribute(n, a);
-    const mat = new THREE.MeshStandardMaterial({ color: h === 'R' ? '#2f7df0' : '#f08a1c', roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const mat = new THREE.MeshStandardMaterial({ color: h === 'R' ? '#1668e8' : '#ee7a00', emissive: h === 'R' ? '#0a3f9c' : '#a34a00', roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const m = new THREE.SkinnedMesh(geo, mat);
     m.frustumCulled = false;
     m.visible = false;
@@ -383,6 +401,23 @@ export class Piano3D {
     m.position.copy(src.position); m.quaternion.copy(src.quaternion); m.scale.copy(src.scale);
     m.bind(src.skeleton, src.bindMatrix);
     return { m, tris, key: '' };
+  }
+
+  /** copia invisibile della mano che riempie solo la profondità, disegnata prima del contorno */
+  depthPass(H, on) {
+    if (on && !H.depth) H.depth = H.solid.map((o) => {
+      const d = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, H.pre) : new THREE.Mesh(o.geometry, H.pre);
+      d.frustumCulled = false;
+      o.parent.add(d);
+      d.position.copy(o.position); d.quaternion.copy(o.quaternion); d.scale.copy(o.scale);
+      if (o.isSkinnedMesh) d.bind(o.skeleton, o.bindMatrix);
+      return d;
+    });
+    H.depth?.forEach((d) => { d.visible = on; });
+    // ordine: tasti e dito in evidenza (0), profondità (2), contorno (3)
+    H.pre.transparent = true;
+    H.depth?.forEach((d) => { d.renderOrder = 2; });
+    H.solid.forEach((o) => { o.renderOrder = on ? 3 : 0; });
   }
 
   setFocus(H, fingers) {
@@ -396,11 +431,18 @@ export class Piano3D {
   /** tr: traccia di movimento.js oppure null per tornare alla vista normale */
   setMotion(tr) {
     this.mot = tr ? { tr, t: 0, run: null } : null;
+    this.scene.background = tr ? BG_MOV : BG;
+    this.keyLight.castShadow = !tr;
+    this.dark.color.set(tr ? '#aeb9c4' : '#0b0b0c'); // mobile chiaro: polso e pollice si staccano dal fondo
+    this.dark.roughness = tr ? 0.95 : 0.22;
     if (this.hands) for (const h of ['R', 'L']) {
       const H = this.hands[h];
       H.root.quaternion.copy(H.baseQ);
       H.adj.set(0, 0, 0);
       this.setFocus(H, []);
+      H.arm.visible = !tr;
+      H.solid.forEach((o) => { o.material = tr ? H.ghost : H.skin; });
+      this.depthPass(H, !!tr);
       if (!tr) { H.visible = false; H.skin.opacity = 1; H.targets = H.targets.map((x) => x && v3().set(x.x, x.y, x.z)); }
     }
     this.handsData = { R: null, L: null };
@@ -433,9 +475,7 @@ export class Piano3D {
       if (!H.visible) continue;
       const p = pose(tr, M.t), dir = tr.dir;
       H.acc = false;
-      H.skin.color.set('#e7b296');
       const g = gs.filter((x) => x.h === h);
-      H.skin.opacity = 0.42;
       const nowDown = [1, 2, 3, 4, 5].filter((f) => p.f[f].down);
       const lead = g.length ? [...new Set(g.map((x) => x.finger))] : gs.length ? [] : nowDown;
       this.setFocus(H, lead.sort());
@@ -480,11 +520,12 @@ export class Piano3D {
     const w = this.el.clientWidth, h = this.el.clientHeight;
     const P = (x, y, z) => { const p = new THREE.Vector3(x, y, z).project(this.camera); return [(p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h]; };
     const arc = (g, m1, m2, up, cls, label) => {
-      const x1 = this.keyX(m1), x2 = this.keyX(m2), z = up ? -0.05 : 0.004, bend = up ? -0.062 : 0.05;
+      const x1 = this.keyX(m1), x2 = this.keyX(m2), z = up ? -0.062 : 0.004, bend = up ? -0.062 : 0.05; // sopra: oltre la punta del dito, che resta visibile
       const a = P(x1, 0.004, z), b = P(x2, 0.004, z), c = P((x1 + x2) / 2, 0.004, z + bend);
       const ang = Math.atan2(b[1] - c[1], b[0] - c[0]), tip = (o) => `${b[0] - 11 * Math.cos(ang + o)} ${b[1] - 11 * Math.sin(ang + o)}`;
       const top = [(a[0] + 2 * c[0] + b[0]) / 4, (a[1] + 2 * c[1] + b[1]) / 4];
-      return `<g class="${cls}"><path d="M${a} Q${c} ${b}"/><path d="M${tip(0.5)} L${b} L${tip(-0.5)}"/>${label ? `<text x="${top[0]}" y="${top[1] + (up ? -9 : 18)}">${label}</text>` : ''}</g>`;
+      const d = `M${a} Q${c} ${b} M${tip(0.5)} L${b} L${tip(-0.5)}`;
+      return `<g class="${cls}"><path class="halo" d="${d}"/><path d="${d}"/>${label ? `<text x="${top[0]}" y="${top[1] + (up ? -10 : w < 600 ? 16 : 18)}">${label}</text>` : ''}</g>`;
     };
     this.svg.innerHTML = gs.map((g) => {
       const f = g.finger;
@@ -835,7 +876,7 @@ export class Piano3D {
     const elev = THREE.MathUtils.degToRad(this.mot ? 52 : 74); // Movimento: più bassa, si vede chi passa sopra e chi sotto
     const lo = this.keyX(clamp(this.view.lo, LO, HI)) ?? -0.3, hi = this.keyX(clamp(this.view.hi, LO, HI)) ?? 0.3;
     // larghezza: l'estensione del brano (almeno 2 ottave e mezzo) riempie lo schermo
-    const want = Math.max(Math.abs(hi - lo) + WW * 3, WW * (this.mot ? 13 : 18));
+    const want = Math.max(Math.abs(hi - lo) + WW * 3, WW * (this.mot ? (w < 600 ? 9.5 : 13) : 18));
     const maxW = Math.min(this.totalW + 0.02, (w / 15) * WW); // tasti bianchi di almeno ~15 px
     const viewW = clamp(want, 0.3, maxW);
     let D = viewW / (2 * t * a);

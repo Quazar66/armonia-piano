@@ -1,4 +1,5 @@
 // Domande: a scelta multipla, a orecchio, "suona sulla tastiera". Usate nelle lezioni e in Palestra.
+import { interval } from './schemi.js';
 import * as T from './theory.js';
 import * as audio from './audio.js';
 
@@ -40,6 +41,11 @@ export const GEN = {
   intSu({ set = [3, 4, 5, 7] } = {}) {
     const x = pick(T.INTERVALS.filter((y) => set.includes(y.s))), r = pick(EASY), n = T.up(r, x.s, x.l);
     return { d: `Suona <b>${T.it(r)}</b> e poi la sua <b>${x.n}</b> sopra.`, expect: { names: [r, n], ord: true }, w: `${T.it(r)} → ${T.it(n)}: ${x.s} semitoni.` };
+  },
+  intNome() {
+    const L = 'CDEFGAB', st = rnd(7), l = 1 + rnd(6), a = L[st] + 4, b = L[(st + l) % 7] + (st + l > 6 ? 5 : 4), v = interval(a, b), names = Array.from({ length: l + 1 }, (_, i) => T.it(L[(st + i) % 7]));
+    const wrong = [1, 2, 3, 4, 5, 6].flatMap((i) => (i === 3 || i === 4 ? ['giusta', i === 3 ? 'aumentata' : 'diminuita'] : ['maggiore', 'minore']).map((k) => `${['', 'seconda', 'terza', 'quarta', 'quinta', 'sesta', 'settima'][i]} ${k}`));
+    return choice(v.n, wrong, { d: `Che intervallo è <b>${T.it(a.slice(0, 1))}–${T.it(b.slice(0, 1))}</b>, salendo?`, marks: [a, b].map((n) => ({ midi: T.note(n).midi, kind: 'ch', text: T.note(n).it })), w: `${names.join(' ')}: ${l + 1} nomi. I semitoni sono ${v.s}, quindi ${v.n}.` });
   },
   triSu({ q = ['', 'm'], keys = EASY } = {}) {
     const c = T.chord(pick(keys) + pick(q));

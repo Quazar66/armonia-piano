@@ -3,9 +3,12 @@
 import P1 from '../js/corso1.js'; import P2 from '../js/corso2.js'; import P3 from '../js/corso3.js'; import TEC from '../js/tecnica.js';
 import * as T from '../js/theory.js'; import { build, parseVoice } from '../js/dock.js'; import { GEN, GYM } from '../js/palestra.js';
 import { parse, info, napoletana, SIGLE } from '../js/sigle.js';
+import { draw, interval, scaleNotes, FIGS } from '../js/schemi.js';
 import { track, pose, whiteX } from '../js/movimento.js';
 import { STYLES, PROGS, NEXT, leftHand, propose, analyze, musicXML } from '../js/arrangia.js';
 const out = [], err = (m) => out.push('ERRORE ' + m), warn = (m) => out.push('avviso ' + m);
+const usate = new Set(['tutte']); let nfig = 0;
+const bene = (f, w) => { if (/undefined|NaN|Infinity/.test(f.h + f.c)) err(`schema ${w}: valore mancante`); const box = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(f.h); if (box) for (const m of f.h.matchAll(/<(?:text|rect|circle)[^>]*?(?:c?x)="(-?[\d.]+)"[^>]*?(?:c?y)="(-?[\d.]+)"/g)) if (+m[1] < 0 || +m[1] > +box[1] || +m[2] < 0 || +m[2] > +box[2]) err(`schema ${w}: elemento fuori ${m[0].slice(0, 60)}`); };
 let demos = 0, steps = 0, lessons = 0; const ids = new Set();
 const checkHand = (evs, h, w) => evs.forEach((e) => { // dita crescenti con l'altezza (destra), decrescenti (sinistra), mai ripetute
   const f = e.notes.map((n) => n.finger);
@@ -20,6 +23,7 @@ for (const p of [...P1, ...P2, ...P3, ...TEC]) for (const l of p.lessons) {
     try {
       if (s.show) s.show.split(' ').forEach((x) => T.note(x.split('=')[0]));
       if (s.q && (!(s.q.a >= 0) || new Set(s.q.opts).size !== s.q.opts.length)) err(w + ' domanda');
+      if (s.fig) s.fig.forEach(([k, o]) => { nfig++; usate.add(k); if (k === 'tutte') { o.t.forEach((t) => T.KEYS[o.t[0] === 'magg' ? 'magg' : 'min'].forEach((x) => bene(draw('scala', { k: x, t }), `${w} ${x} ${t}`))); return; } bene(draw(k, o), `${w} ${k}`); });
       if (s.gen && !GEN[s.gen[0]]) err(w + ' generatore');
       if (s.demo) { demos++; const d = s.demo, b = build(d), R = parseVoice(d.r, 'R'), L = parseVoice(d.l, 'L'), cl = b.chords.reduce((a, c) => a + c.dur, 0);
         if (R.len && L.len && Math.abs(R.len - L.len) > .01) err(`${w} durate destra ${R.len} sinistra ${L.len}`);
@@ -46,6 +50,11 @@ const checkMove = (d, w) => { const sq = build(d), tr = track(sq);
 for (const p of [...P1, ...P2, ...P3, ...TEC]) for (const l of p.lessons) l.steps.forEach((s, i) => { if (s.demo) try { checkMove(s.demo, `${l.id}/${i}`); } catch (x) { err(`movimento ${l.id}/${i}: ${x.message}`); } });
 const ks = (r, l) => checkMove({ r, l }, 'prova').gestures.map((g) => g.k).join();
 if (ks('C4:1 D4:2 E4:3 F4:1 E4:3', '') !== 'sotto,sopra' || ks('', 'E3:3 F3:2 G3:1 A3:3 G3:1') !== 'sopra,sotto' || ks('E4:3 F4:4~v E4:3', '') !== 'volta' || ks('C4:1 D4:2~p E4:3', '') !== 'passaggio' || ks('E4:3 E4:1', '') !== 'cambio' || ks('C4:1 D4:2 E4:3 F4:4 G4:5', '') !== '' || ks('', 'C2:5 C3+E3+G3') !== 'salto' || ks('C4:1 E4:2 G4:3', '') !== '' || ks('D4:2 G4:4', '') !== 'espansione' || ks('G4:5 E4:1', '') !== 'contrazione') err('gesti riconosciuti male');
+// schemi: nomi degli intervalli, rivolti e scale
+for (const [a, b, n] of [['C4', 'E4', 'terza maggiore'], ['D4', 'F4', 'terza minore'], ['C4', 'D#4', 'seconda aumentata'], ['F4', 'B4', 'quarta aumentata'], ['B3', 'F4', 'quinta diminuita'], ['C4', 'C5', 'ottava giusta'], ['F4', 'G#4', 'seconda aumentata'], ['E4', 'C5', 'sesta minore'], ['B3', 'Ab4', 'settima diminuita']]) if (interval(a, b).n !== n) err(`intervallo ${a} ${b}: ${interval(a, b).n}`);
+for (const x of T.INTERVALS) if (x.s !== 6) { const v = interval('C4', T.at(T.up('C', x.s % 12, x.l % 7), 60 + x.s)); if (v.n !== x.n || v.s !== x.s) err(`tabella ${x.n}: ${v.n}`); }
+for (const k of T.KEYS.magg) { const N = scaleNotes(k, 'magg').map((n) => T.note(n).midi); if (N.slice(1).map((m, i) => m - N[i]).join('') !== '2212221') err(`schema scala ${k}`); }
+FIGS.filter((k) => !usate.has(k)).forEach((k) => err(`schema ${k} mai usato`));
 // scale: gradi giusti, pollice mai sui neri, un solo 4 per ottava (o 4 finale)
 for (const [t, ks] of [['magg', T.KEYS.magg], ['min', T.KEYS.min], ['arm', T.KEYS.min], ['mel', T.KEYS.min]]) for (const k of ks) for (const h of 'RL') for (const octs of [1, 2]) try {
   const v = parseVoice(T.scaleSeq(k, t, h, { octs, down: false }), h).evs.map((e) => e.notes[0]);
@@ -78,5 +87,5 @@ for (const mode of ['magg', 'min']) for (const k of T.KEYS[mode]) { for (const g
       const xml = new DOMParser().parseFromString(musicXML({ title: 'a & b', key: k, mode, bpm: 80, degs, r: m.map((x) => x.n + '/' + x.d).join(' '), l }), 'text/xml'); if (xml.querySelector('parsererror')) err('xml');
       xml.querySelectorAll('measure').forEach((me) => { for (const st of ['1', '2']) { let u = 0; me.querySelectorAll('note').forEach((n) => { if (n.querySelector('staff').textContent === st && !n.querySelector('chord')) u += +n.querySelector('duration').textContent; }); if (u !== 8) err(`xml battuta ${u}`); } });
     } catch (x) { err(`${k} ${mode} ${p[0]} ${s}: ${x.message}`); } } }
-document.getElementById('o').textContent = `gesti ${JSON.stringify(ngest)}, sigle ${nsig}, lezioni ${lessons}, passi ${steps}, esempi ${demos}, melodie ${mel} ${JSON.stringify(tags)}\nerrori ${out.filter((x) => x[0] === 'E').length}\n` + [...new Set(out)].join('\n') + '\nFINE';
+document.getElementById('o').textContent = `schemi ${nfig}, gesti ${JSON.stringify(ngest)}, sigle ${nsig}, lezioni ${lessons}, passi ${steps}, esempi ${demos}, melodie ${mel} ${JSON.stringify(tags)}\nerrori ${out.filter((x) => x[0] === 'E').length}\n` + [...new Set(out)].join('\n') + '\nFINE';
 </script></html>

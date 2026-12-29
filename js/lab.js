@@ -297,6 +297,9 @@ Dominante secondaria|La dominante di un accordo diverso dalla tonica, per esempi
 Grado|La posizione di una nota nella scala, da 1 a 7. I numeri romani indicano gli accordi.
 Gruppetto|Abbellimento che gira attorno alla nota: sopra, nota, sotto, nota.
 Intervallo|La distanza fra due note.
+Intervallo maggiore o minore|Le due misure normali di seconde, terze, seste e settime: maggiore è la più grande, minore ha un semitono in meno.
+Rivolto di un intervallo|Lo stesso intervallo con la nota grave portata un’ottava sopra: terza ↔ sesta, quarta ↔ quinta. Maggiore ↔ minore, giusto ↔ giusto.
+Intervallo giusto|Quarta (5 semitoni), quinta (7) e ottava (12): hanno una sola misura di base e un suono molto stabile. Allargate di un semitono sono aumentate, strette sono diminuite.
 Legato|Note unite senza silenzio in mezzo.
 Modulazione|Passaggio da una tonalità a un’altra dentro il brano.
 Mordente|Alternanza rapidissima: nota, vicina, nota.

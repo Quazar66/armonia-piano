@@ -1,7 +1,7 @@
 // L'app funziona anche senza rete dopo la prima apertura.
-const VERSION = 'armonia-piano-v3';
+const VERSION = 'armonia-piano-v4';
 const SHELL = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
-  'js/app.js', 'js/theory.js', 'js/audio.js', 'js/dock.js', 'js/palestra.js', 'js/arrangia.js', 'js/lab.js', 'js/sigle.js', 'js/movimento.js', 'js/piano.js', 'js/piano3d.js', 'js/keyboard.js',
+  'js/app.js', 'js/theory.js', 'js/audio.js', 'js/dock.js', 'js/palestra.js', 'js/arrangia.js', 'js/lab.js', 'js/sigle.js', 'js/movimento.js', 'js/schemi.js', 'js/piano.js', 'js/piano3d.js', 'js/keyboard.js',
   'js/fingering.js', 'js/input.js', 'js/corso1.js', 'js/corso2.js', 'js/corso3.js', 'js/tecnica.js',
   'js/vendor/three.module.min.js', 'js/vendor/GLTFLoader.js', 'js/vendor/BufferGeometryUtils.js', 'models/hand-left.glb', 'models/hand-right.glb'];
 

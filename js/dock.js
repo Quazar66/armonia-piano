@@ -208,7 +208,7 @@ export class Dock {
 
   fit() {
     if (this.demo.range) return this.piano.setRange(...this.demo.range);
-    const mid = (this.seq.lo + this.seq.hi) / 2, half = Math.max(12, (this.seq.hi - this.seq.lo) / 2 + 2);
+    const mid = (this.seq.lo + this.seq.hi) / 2, half = Math.max(this.mov && innerWidth < 600 ? 5 : 12, (this.seq.hi - this.seq.lo) / 2 + 2);
     this.piano.setRange(Math.round(mid - half), Math.round(mid + half));
   }
 
