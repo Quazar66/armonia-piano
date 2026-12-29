@@ -1,0 +1,10 @@
+{
+  "name": "Armonia al Piano", "short_name": "Armonia", "lang": "it",
+  "description": "Impara l'armonia al pianoforte: scale, accordi, note di passaggio, tecnica, improvvisazione e composizione.",
+  "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#e9edf0", "theme_color": "#121316", "categories": ["education", "music"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

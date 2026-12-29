@@ -1,0 +1,89 @@
+// Percorso di armonia, parti 3-4: accordi, funzioni, cadenze, settime, progressioni.
+export default [
+{ id: 'accordi', t: 'Gli accordi', d: 'Triadi, gradi, rivolti e prime combinazioni a due mani.', lessons: [
+  { id: 'triadi', t: 'Triadi maggiori e minori', steps: [
+    { h: 'Tre note a distanza di terza', p: 'Prendi una nota, salta la successiva, prendi la terza, salta, prendi la quinta: ecco una <b>triade</b>. Le tre note si chiamano <b>fondamentale</b>, <b>terza</b> e <b>quinta</b>.', demo: { title: 'Do maggiore, nota per nota', bpm: 66, r: 'C4:1 E4:3 G4:5 C4:1+E4:3+G4:5/3', l: '', ch: 'C@6' } },
+    { h: 'Un solo tasto cambia l’umore', p: 'Maggiore: 4 + 3 semitoni. Minore: 3 + 4. La differenza è tutta nella <b>terza</b>, il dito in mezzo. Ascolta Do, poi Do minore.', demo: { title: 'Maggiore e minore', bpm: 56, r: 'C4+E4+G4/2 C4+Eb4+G4/2 | F4+A4+C5/2 F4+Ab4+C5/2 | G4+B4+D5/2 G4+Bb4+D5/2', l: '', ch: 'C@2 Cm@2 F@2 Fm@2 G@2 Gm@2' } },
+    { h: 'Con la sinistra', p: 'Stesso accordo, dita 5-3-1. Premi le tre note insieme, lasciando cadere il peso del braccio.', demo: { title: 'Triadi, sinistra', bpm: 56, r: '', l: 'C3+E3+G3/2 F3+A3+C4/2 G3+B3+D4/2 C3+E3+G3/2', ch: 'C@2 F@2 G@2 C@2' } },
+    { h: 'Trovali tu', p: 'Le sigle: la lettera da sola è maggiore, con «m» è minore.', gen: ['triSu', { q: ['', 'm'], keys: ['C', 'F', 'G', 'D', 'A', 'E'] }, 6] },
+    { h: 'A orecchio', gen: ['triOr', { q: ['', 'm'] }, 5] },
+    { h: 'Da ricordare', rule: 'Triade = fondamentale + terza + quinta. Terza maggiore (4 semitoni) = accordo maggiore; terza minore (3) = accordo minore.' },
+  ] },
+  { id: 'colori', t: 'Diminuiti, aumentati, sospesi', steps: [
+    { h: 'Due terze uguali', p: 'Due terze minori danno la triade <b>diminuita</b> (°): stretta, inquieta, cerca una via d’uscita. Due terze maggiori danno l’<b>aumentata</b> (+): larga, sospesa come in sogno.', demo: { title: 'Quattro colori', bpm: 52, r: 'C4+E4+G4/2 C4+Eb4+G4/2 | C4+Eb4+Gb4/2 C4+E4+G#4/2', l: '', ch: 'C@2 Cm@2 Cdim@2 Caug@2' } },
+    { h: 'Accordi sospesi', p: 'Se al posto della terza metti la quarta (<b>sus4</b>) o la seconda (<b>sus2</b>), l’accordo non è né maggiore né minore. La sus4 di solito torna alla terza: è un piccolo gesto di tensione e riposo da usare ovunque.', demo: { title: 'Sospesi che risolvono', bpm: 60, r: 'C4:1+F4:4+G4:5/2 C4:1+E4:3+G4:5/2 | C4:1+D4:2+G4:5/2 C4:1+E4:3+G4:5/2', l: 'C3:5/4 C3:5/4', ch: 'Csus4@2 C@2 Csus2@2 C@2' } },
+    { h: 'Riconoscili', gen: ['triOr', { q: ['', 'm', 'dim', 'aug'] }, 5] },
+    { h: 'Costruiscili', gen: ['triSu', { q: ['dim', 'sus4', 'aug'], keys: ['C', 'D', 'G', 'F'] }, 4] },
+    { h: 'Da ricordare', rule: '3+3 diminuita, 4+4 aumentata. Sus4 e sus2 aspettano la terza: usale per ritardare il riposo.' },
+  ] },
+  { id: 'armonizzare', t: 'Un accordo su ogni grado', steps: [
+    { h: 'Costruire triadi sulla scala', p: 'Sposta la forma 1-3-5 su ogni grado usando solo le note della scala: ottieni i sette <b>accordi della tonalità</b>. Si scrivono in numeri romani: maiuscolo se maggiore, minuscolo se minore, ° se diminuito.', demo: { title: 'Gli accordi di Do maggiore', bpm: 72, r: 'C4+E4+G4/2 D4+F4+A4/2 E4+G4+B4/2 F4+A4+C5/2 G4+B4+D5/2 A4+C5+E5/2 B4+D5+F5/2 C5+E5+G5/2', l: '', ch: 'C=I@2 Dm=ii@2 Em=iii@2 F=IV@2 G=V@2 Am=vi@2 Bdim=vii°@2 C=I@2' } },
+    { h: 'Lo schema vale sempre', p: 'In ogni tonalità maggiore: <b>I IV V maggiori</b>, <b>ii iii vi minori</b>, <b>vii° diminuito</b>. In Sol diventa: Sol, Lam, Sim, Do, Re, Mim, Fa♯°. Impari uno schema e ne conosci dodici.', demo: { title: 'Gli accordi di Sol maggiore', bpm: 72, r: 'G3+B3+D4/2 A3+C4+E4/2 B3+D4+F#4/2 C4+E4+G4/2 D4+F#4+A4/2 E4+G4+B4/2 F#4+A4+C5/2 G4+B4+D5/2', l: '', ch: 'G=I@2 Am=ii@2 Bm=iii@2 C=IV@2 D=V@2 Em=vi@2 F#dim=vii°@2 G=I@2' } },
+    { h: 'Il modo minore', p: 'In La minore: Lam <b>i</b>, Si° <b>ii°</b>, Do <b>III</b>, Rem <b>iv</b>, Mi <b>V</b> (maggiore, grazie al Sol♯ della scala armonica), Fa <b>VI</b>, Sol <b>VII</b>.', demo: { title: 'Gli accordi di La minore', bpm: 72, r: 'A3+C4+E4/2 B3+D4+F4/2 C4+E4+G4/2 D4+F4+A4/2 E4+G#4+B4/2 F4+A4+C5/2 G4+B4+D5/2 A4+C5+E5/2', l: '', ch: 'Am=i@2 Bdim=ii°@2 C=III@2 Dm=iv@2 E=V@2 F=VI@2 G=VII@2 Am=i@2' } },
+    { h: 'Dai il nome al grado', gen: ['gradoNome', {}, 5] },
+    { h: 'Suona il grado', gen: ['gradoSu', { keys: ['C', 'G', 'F'] }, 6] },
+    { h: 'Da ricordare', rule: 'Maggiore: I ii iii IV V vi vii°. Con I, IV e V copri tutte le note della scala: bastano tre accordi per accompagnare moltissime canzoni.' },
+  ] },
+  { id: 'rivolti', t: 'I rivolti', steps: [
+    { h: 'Stesse note, altra nota al basso', p: 'Se la nota più grave è la fondamentale l’accordo è in <b>stato fondamentale</b>. Porta il Do in cima: al basso c’è il Mi, <b>primo rivolto</b> (Do/Mi). Porta su anche il Mi: al basso c’è il Sol, <b>secondo rivolto</b> (Do/Sol).', demo: { title: 'I tre stati di Do, destra', bpm: 56, r: 'C4:1+E4:3+G4:5/2 E4:1+G4:2+C5:5/2 G4:1+C5:3+E5:5/2 E4:1+G4:2+C5:5/2 C4:1+E4:3+G4:5/4', l: '', ch: 'C@2 C/E@2 C/G@2 C/E@2 C@4' } },
+    { h: 'Le dita giuste', p: 'Destra: <b>1-3-5</b>, primo rivolto <b>1-2-5</b>, secondo <b>1-3-5</b>. Sinistra: <b>5-3-1</b>, primo rivolto <b>5-3-1</b>, secondo <b>5-2-1</b>. Regola pratica: se lo spazio più largo (la quarta) sta dalla parte del mignolo, al centro va l’indice; altrimenti il medio.', demo: { title: 'I tre stati di Do, sinistra', bpm: 56, r: '', l: 'C3:5+E3:3+G3:1/2 E3:5+G3:3+C4:1/2 G3:5+C4:2+E4:1/2 E3:5+G3:3+C4:1/2 C3:5+E3:3+G3:1/4', ch: 'C@2 C/E@2 C/G@2 C/E@2 C@4' } },
+    { h: 'A che servono: non saltare', p: 'Prime due battute: tutti in stato fondamentale, la mano salta. Dalla terza battuta: con i rivolti la mano quasi non si muove e le voci cantano.', demo: { title: 'Senza e con i rivolti', bpm: 66, r: 'C4+E4+G4/2 F4+A4+C5/2 | G4+B4+D5/2 C4+E4+G4/2 | C4+E4+G4/2 C4+F4+A4/2 | B3+D4+G4/2 C4+E4+G4/2', l: '', ch: 'C=I@2 F=IV@2 G=V@2 C=I@2 C=I@2 F/C=IV@2 G/B=V@2 C=I@2' } },
+    { h: 'Trova i rivolti', gen: ['inv', {}, 5] },
+    { h: 'Da ricordare', rule: 'Il rivolto dipende solo dalla nota più grave. Per passare da un accordo all’altro scegli il rivolto più vicino.' },
+  ] },
+  { id: 'duemani', t: 'Accordi a due mani', steps: [
+    { h: 'La sinistra dà il fondamento', p: 'La disposizione più semplice e più usata: <b>sinistra la fondamentale</b>, destra la triade nel rivolto più vicino. L’orecchio sente chiaro il cammino del basso.', demo: { title: 'I – IV – V – I', bpm: 60, r: 'C4+E4+G4/4 C4+F4+A4/4 B3+D4+G4/4 C4+E4+G4/4', l: 'C3:1/4 F2:4/4 G2:3/4 C3:1/4', ch: 'C=I F=IV G=V C=I' } },
+    { h: 'Più pieno: l’ottava', p: 'La sinistra può raddoppiare la fondamentale all’ottava (5-1), oppure suonare <b>fondamentale e quinta</b>. Raddoppia volentieri la fondamentale e la quinta; con cautela la terza; evita la sensibile, che ha già un suo destino.', demo: { title: 'Con quinte e ottave', bpm: 60, r: 'C4+E4+G4/4 A3+C4+E4/4 A3+C4+F4/4 B3+D4+G4/4 C4+E4+G4/4', l: 'C2:5+C3:1/4 A2:5+E3:1/4 F2:5+C3:1/4 G2:5+D3:1/4 C2:5+C3:1/4', ch: 'C=I Am=vi F=IV G=V C=I' } },
+    { h: 'Non impastare i bassi', p: 'Nel registro grave gli intervalli stretti rimbombano. Regola d’oro: <b>larghi sotto, stretti sopra</b>. Ascolta la stessa triade troppo in basso e poi ben disposta.', demo: { title: 'Stretto in basso, poi aperto', bpm: 50, r: '-/4 E4:1+G4:2+C5:5/4', l: 'C2:5+E2:3+G2:1/4 C2:5+C3:1/4', ch: 'C@4 C@4' } },
+    { h: 'Da ricordare', rule: 'Basso = fondamentale (o un rivolto voluto). Destra = triade vicina alla precedente. Intervalli larghi in basso, stretti in alto.' },
+  ] },
+] },
+
+{ id: 'funzioni', t: 'Il discorso armonico', d: 'Funzioni, cadenze, settime, progressioni.', lessons: [
+  { id: 'tsd', t: 'Tre funzioni: casa, partenza, tensione', steps: [
+    { h: 'Ogni accordo ha un compito', p: '<b>Tonica</b> (I, vi, iii): casa, riposo. <b>Sottodominante</b> (IV, ii): ci si allontana. <b>Dominante</b> (V, vii°): tensione che vuole tornare a casa. Molte frasi musicali sono un viaggio <b>T → S → D → T</b>.', demo: { title: 'Il viaggio completo', bpm: 60, r: 'C4+E4+G4/4 C4+F4+A4/4 B3+D4+G4/4 C4+E4+G4/4', l: 'C3:1/4 F2:4/4 G2:3/4 C3:1/4', ch: 'C=I F=IV G=V C=I' } },
+    { h: 'Sostituire dentro la famiglia', p: 'Accordi della stessa funzione hanno due note in comune e si possono scambiare: IV (Fa La Do) e ii (Re Fa La); I (Do Mi Sol) e vi (La Do Mi). Stesso viaggio, altro paesaggio.', demo: { title: 'I – vi – ii – V – I', bpm: 60, r: 'C4+E4+G4/4 C4+E4+A4/4 D4+F4+A4/4 B3+D4+G4/4 C4+E4+G4/4', l: 'C3:1/4 A2:2/4 D3:1/4 G2:3/4 C3:1/4', ch: 'C=I Am=vi Dm=ii G=V C=I' } },
+    { h: 'Verifica', q: { d: 'Quale accordo può sostituire Fa (IV) in Do maggiore, mantenendo la funzione?', opts: ['Rem (ii)', 'Sol (V)', 'Si° (vii°)', 'Mim (iii)'], a: 0, w: 'Rem e Fa hanno in comune Fa e La, ed entrambi sono sottodominanti.' } },
+    { h: 'Suona i gradi principali', gen: ['gradoSu', { deg: ['I', 'IV', 'V'], keys: ['C', 'G', 'F', 'D'] }, 6] },
+    { h: 'Da ricordare', rule: 'T riposa, S si allontana, D vuole tornare. Quando componi, chiediti a che punto del viaggio sei.' },
+  ] },
+  { id: 'voci', t: 'Condurre le voci', steps: [
+    { h: 'Un accordo è un piccolo coro', p: 'Immagina ogni nota dell’accordo come una voce. Le regole: <b>1.</b> tieni ferme le note comuni; <b>2.</b> muovi le altre alla nota più vicina; <b>3.</b> la sensibile sale alla tonica.', demo: { title: 'Note comuni ferme', bpm: 54, r: 'C4+E4+G4/4 C4+E4+A4/4 C4+F4+A4/4 B3:1+F4:4+G4:5/4 C4+E4+G4/4', l: 'C3:1/4 A2:2/4 F2:4/4 G2:3/4 C3:1/4', ch: 'C=I Am=vi F=IV G7=V7 C=I' } },
+    { h: 'Moto contrario col basso', p: 'Quando il basso sale di grado, fai scendere la destra (e viceversa): le mani si bilanciano. Nel passaggio IV→V è molto utile: non ci sono note comuni e tutto tenderebbe a salire insieme.', demo: { title: 'IV – V: prima parallelo, poi contrario', bpm: 54, r: 'F4+A4+C5/2 G4+B4+D5/2 | F4+A4+C5/2 D4+G4+B4/2 | E4+G4+C5/4', l: 'F2:4/2 G2:3/2 F2:4/2 G2:3/2 C3:1/4', ch: 'F=IV@2 G=V@2 F=IV@2 G=V@2 C=I@4' } },
+    { h: 'Le quinte parallele', p: 'Nello stile classico si evitano due voci che si muovono insieme mantenendo una quinta o un’ottava: si fondono e il coro perde una voce. Ascolta la prima battuta: Fa-Do sale a Sol-Re. Nel pop e nel rock sono invece un effetto normale: conosci la regola, poi scegli.', demo: { title: 'Quinte parallele, poi evitate', bpm: 54, r: 'F4:1+C5:5/2 G4:1+D5:5/2 | F4:1+C5:5/2 D4:1+B4:5/2', l: 'F2:4/2 G2:3/2 F2:4/2 G2:3/2', ch: 'F=IV@2 G=V@2 F=IV@2 G=V@2' } },
+    { h: 'Verifica', q: { d: 'Da Do (Do Mi Sol) a Lam (La Do Mi): quale movimento della destra è il più fluido?', opts: ['Tengo Do e Mi, il Sol sale a La', 'Sposto tutto di una sesta in su', 'Sposto tutto di una terza in giù', 'Tengo solo il Sol'], a: 0, w: 'Due note comuni ferme, una sola voce si muove di un tono.' } },
+    { h: 'Da ricordare', rule: 'Note comuni ferme, il resto per la via più breve, mani in moto contrario, sensibile che sale. La mano pigra suona meglio.' },
+  ] },
+  { id: 'settimadom', t: 'La settima di dominante', steps: [
+    { h: 'Aggiungere una quarta nota', p: 'Sul V grado aggiungi un’altra terza: Sol Si Re <b>Fa</b>. È <b>Sol7</b>. Fra Si e Fa c’è il <b>tritono</b>, un intervallo molto instabile: ecco perché Sol7 tira verso Do ancora più di Sol.', demo: { title: 'Sol7 verso Do', bpm: 52, r: 'G4:1+B4:2+D5:3+F5:5/4 G4:1+C5:3+E5:5/4', l: 'G2:3/4 C3:1/4', ch: 'G7=V7 C=I' } },
+    { h: 'Come si risolve', p: 'La <b>sensibile sale</b> (Si→Do), la <b>settima scende</b> (Fa→Mi). Queste due voci si muovono di semitono in direzioni opposte: impara a sentirle.', demo: { title: 'Solo il tritono', bpm: 52, r: 'B3:1+F4:5/4 C4:1+E4:3/4', l: 'G2:3/4 C3:1/4', ch: 'G7=V7 C=I' } },
+    { h: 'Una forma comoda', p: 'Puoi togliere la quinta (Re): resta <b>Si-Fa-Sol</b>, vicinissimo a Do-Mi-Sol. È la forma che userai di più.', demo: { title: 'I – V7 – I sotto la mano', bpm: 60, r: 'C4:1+E4:3+G4:5/4 B3:1+F4:4+G4:5/4 C4:1+E4:3+G4:5/4', l: 'C3:1/4 G2:3/4 C3:1/4', ch: 'C=I G7=V7 C=I' } },
+    { h: 'Trova le settime di dominante', gen: ['triSu', { q: ['7'], keys: ['G', 'C', 'D', 'A', 'E'] }, 4] },
+    { h: 'Da ricordare', rule: 'V7 = triade maggiore + settima minore. La sensibile sale, la settima scende. V7 → I è la mossa più importante della musica tonale.' },
+  ] },
+  { id: 'cadenze', t: 'Le cadenze: la punteggiatura', steps: [
+    { h: 'Il punto: cadenza autentica', p: 'V (o V7) → I. Conclude. Se tutti e due gli accordi sono in stato fondamentale e in cima resta la tonica, è una chiusura <b>perfetta</b>.', demo: { title: 'Autentica', bpm: 60, r: 'E4:1+G4:2+C5:5/2 F4:1+A4:3+C5:5/2 | D4:1+G4:3+B4:5/2 E4:1+G4:2+C5:5/2', l: 'C3:1/2 F2:4/2 G2:3/2 C2:5/2', ch: 'C=I@2 F=IV@2 G=V@2 C=I@2' } },
+    { h: 'L’«amen»: cadenza plagale', p: 'IV → I. Una chiusura dolce, senza la spinta della sensibile. Tipica degli inni e di molte ballate.', demo: { title: 'Plagale', bpm: 60, r: 'E4:1+G4:2+C5:5/2 E4:1+A4:3+C5:5/2 | F4:1+A4:3+C5:5/2 E4:1+G4:2+C5:5/2', l: 'C3:1/2 A2:2/2 F2:4/2 C3:1/2', ch: 'C=I@2 Am=vi@2 F=IV@2 C=I@2' } },
+    { h: 'La virgola: cadenza sospesa', p: 'Qualsiasi accordo → V. La frase resta aperta: è una domanda. La userai a metà delle tue melodie.', demo: { title: 'Sospesa', bpm: 60, r: 'E4:1+G4:2+C5:5/2 F4:1+A4:3+C5:5/2 | E4:1+G4:2+C5:5/2 D4:1+G4:3+B4:5/2', l: 'C3:1/2 F2:4/2 C3:1/2 G2:3/2', ch: 'C=I@2 F=IV@2 C=I@2 G=V@2' } },
+    { h: 'La sorpresa: cadenza d’inganno', p: 'V → <b>vi</b>. L’orecchio aspetta I e trova il suo sostituto minore. Serve per allungare una frase che sembrava finita.', demo: { title: 'D’inganno', bpm: 60, r: 'E4:1+G4:2+C5:5/2 F4:1+A4:3+C5:5/2 | D4:1+G4:3+B4:5/2 E4:1+A4:3+C5:5/2', l: 'C3:1/2 F2:4/2 G2:3/2 A2:2/2', ch: 'C=I@2 F=IV@2 G=V@2 Am=vi@2' } },
+    { h: 'Riconoscile a orecchio', p: 'Ascolta soprattutto il basso dell’ultimo accordo.', gen: ['cadOr', {}, 6] },
+    { h: 'Da ricordare', rule: 'V–I punto. IV–I amen. …–V virgola o domanda. V–vi sorpresa.' },
+  ] },
+  { id: 'settime', t: 'Tutte le settime e il ii–V–I', steps: [
+    { h: 'Quattro tipi di settima', p: 'Aggiungi una terza a ogni triade della scala: <b>maj7</b> morbida (I, IV), <b>m7</b> rilassata (ii, iii, vi), <b>7</b> tesa (V), <b>m7♭5</b> inquieta (vii).', demo: { title: 'Le settime di Do maggiore', bpm: 60, r: 'C4+E4+G4+B4/2 D4+F4+A4+C5/2 E4+G4+B4+D5/2 F4+A4+C5+E5/2 G4+B4+D5+F5/2 A4+C5+E5+G5/2 B4+D5+F5+A5/2 C5+E5+G5+B5/2', l: '', ch: 'Cmaj7=I@2 Dm7=ii@2 Em7=iii@2 Fmaj7=IV@2 G7=V@2 Am7=vi@2 Bm7b5=vii@2 Cmaj7=I@2' } },
+    { h: 'ii – V – I', p: 'La progressione regina del jazz: Rem7, Sol7, Domaj7. Guarda la destra: a ogni cambio <b>una sola voce scende</b> di grado mentre l’altra resta. La sinistra suona le fondamentali.', demo: { title: 'ii – V – I con terza e settima', bpm: 60, r: 'F4:2+C5:5/4 F4:2+B4:5/4 E4:1+B4:5/8', l: 'D3:1/4 G2:4/4 C3:1/8', ch: 'Dm7=ii G7=V Cmaj7=I@8' } },
+    { h: 'Voci guida', p: 'Terza e settima dicono tutto sul tipo di accordo: si chiamano <b>voci guida</b>. La settima di un accordo scende e diventa la terza del successivo. Con basso e voci guida hai già l’armonia completa.', demo: { title: 'ii – V – I in Fa', bpm: 60, r: 'Bb3:2+F4:5/4 Bb3:2+E4:5/4 A3:1+E4:5/8', l: 'G2:4/4 C3:1/4 F2:5/8', ch: 'Gm7=ii C7=V Fmaj7=I@8' } },
+    { h: 'Costruisci le settime', gen: ['triSu', { q: ['7', 'maj7', 'm7'], keys: ['C', 'G', 'F', 'D', 'A'] }, 5] },
+    { h: 'A orecchio', gen: ['triOr', { q: ['7', 'maj7', 'm7'] }, 5] },
+    { h: 'Da ricordare', rule: 'maj7 = maggiore + 11 semitoni; 7 = maggiore + 10; m7 = minore + 10. Nel ii–V–I le settime scendono di grado e diventano terze.' },
+  ] },
+  { id: 'progressioni', t: 'Progressioni celebri', steps: [
+    { h: 'I – V – vi – IV', p: 'Il giro di centinaia di canzoni pop. Non risolve mai del tutto, quindi può girare all’infinito. Attiva «Ripeti».', demo: { title: 'Giro pop', bpm: 80, r: 'C4+E4+G4/4 B3+D4+G4/4 C4+E4+A4/4 C4+F4+A4/4', l: 'C3:1/4 G2:3/4 A2:2/4 F2:4/4', ch: 'C=I G=V Am=vi F=IV' } },
+    { h: 'I – vi – IV – V', p: 'Il «giro di Do» delle ballate degli anni ’50 e ’60: il viaggio completo in quattro battute.', demo: { title: 'Giro di Do', bpm: 84, r: 'C4+E4+G4/4 C4+E4+A4/4 C4+F4+A4/4 B3+D4+G4/4', l: 'C3:1/4 A2:2/4 F2:4/4 G2:3/4', ch: 'C=I Am=vi F=IV G=V' } },
+    { h: 'La progressione del Canone', p: 'I V vi iii IV I IV V: il basso scende di quarta e risale di grado, come una scala a gradini. È quella del <i>Canone</i> di Pachelbel, qui in Do.', demo: { title: 'Progressione per quarte', bpm: 76, r: 'E4+G4+C5/2 D4+G4+B4/2 | C4+E4+A4/2 B3+E4+G4/2 | A3+C4+F4/2 G3+C4+E4/2 | A3+C4+F4/2 B3+D4+G4/2 | C4+E4+G4/4', l: 'C3:1/2 G2:3/2 A2:2/2 E2:5/2 F2:4/2 C2:5/2 F2:4/2 G2:3/2 C2:5/4', ch: 'C=I@2 G=V@2 Am=vi@2 Em=iii@2 F=IV@2 C=I@2 F=IV@2 G=V@2 C=I@4' } },
+    { h: 'La cadenza andalusa', p: 'In minore: i VII VI V. Il basso scende La-Sol-Fa-Mi e si ferma sulla dominante, senza chiudere.', demo: { title: 'Andalusa', bpm: 84, r: 'C4+E4+A4/4 B3+D4+G4/4 A3+C4+F4/4 G#3+B3+E4/4', l: 'A2:2/4 G2:3/4 F2:4/4 E2:5/4', ch: 'Am=i G=VII F=VI E=V' } },
+    { h: 'Il blues di 12 battute', p: 'Tre accordi, tutti di settima: quattro battute di I, due di IV, due di I, poi V, IV, I, V. Qui la settima non è tensione da risolvere: è il colore dello stile. La sinistra suona solo fondamentale e settima.', demo: { title: 'Blues in Do', bpm: 100, r: '', l: 'C3:5+Bb3:1/4 C3:5+Bb3:1/4 C3:5+Bb3:1/4 C3:5+Bb3:1/4 F2:5+Eb3:1/4 F2:5+Eb3:1/4 C3:5+Bb3:1/4 C3:5+Bb3:1/4 G2:5+F3:1/4 F2:5+Eb3:1/4 C3:5+Bb3:1/4 G2:5+F3:1/4', ch: 'C7=I C7=I C7=I C7=I F7=IV F7=IV C7=I C7=I G7=V F7=IV C7=I G7=V' } },
+    { h: 'Da ricordare', rule: 'Le progressioni sono patrimonio di tutti: prendine una, cambia tonalità, ritmo e rivolti, e diventa tua. Provale in «Improvvisa».' },
+  ] },
+] },
+];

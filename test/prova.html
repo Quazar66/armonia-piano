@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="it"><meta charset="utf-8"><title>Prova dell'app</title><iframe id="f" style="width:1280px;height:800px"></iframe><pre id="o">in corso</pre>
+<script type="module">
+const Q = new URLSearchParams(location.search), part = +(Q.get('p') ?? -1), parts = +(Q.get('n') || 1); // ?p=0&n=5 = un quinto delle lezioni; p=lab = solo i laboratori
+const log = [], F = document.getElementById('f'), wait = (ms) => new Promise((r) => setTimeout(r, ms)), send = (x) => Q.has('log') && fetch('http://localhost:' + Q.get('log') + '/', { method: 'POST', mode: 'no-cors', body: x }), out = (m) => { log.push(m); send(log.join('\n')); };
+try {
+  localStorage.clear();
+  F.src = '../index.html?2d&nosw&test';
+  await new Promise((r) => (F.onload = r));
+  const W = F.contentWindow, D = W.document, $ = (s) => D.querySelector(s);
+  W.addEventListener('error', (e) => out('ERRORE js ' + e.message)); W.addEventListener('unhandledrejection', (e) => out('ERRORE promessa ' + e.reason));
+  W.confirm = () => true;
+  const ce = W.console.error; W.console.error = (...x) => { out('ERRORE console ' + x.join(' ')); ce(...x); };
+  for (let k = 0; !D.body.dataset.ready; k++) { if (k > 200) throw new Error('app non pronta: ' + D.body.innerText.slice(0, 200)); await wait(50); }
+  const { noteOn, dock, quiz, LESSONS, store } = W.__t, go = async (h) => { W.location.hash = h; await wait(30); };
+  const later = dock.later.bind(dock); if (Q.get('p') !== 'lab') dock.later = (fn, s) => later(fn, s / 20); // attese brevi, stessa logica
+  let done = 0, gens = 0, qs = 0;
+  for (const [ix, L] of Object.values(LESSONS).entries()) if (Q.get('p') !== 'lab' && (part < 0 || ix % parts === part)) for (let i = 0; i < L.steps.length; i++) {
+    const s = L.steps[i], w = `${L.id}/${i}`; await go(`#/l/${L.id}/${i}`);
+    if ($('article h1')?.textContent !== s.h) { out(`ERRORE pagina ${w}`); continue; }
+    if (s.demo) { // suona tutto giusto, con un errore voluto all'inizio
+      let res = null; dock.onDone = (p) => (res = p); dock.speed = 40; $('#bPractice').click(); noteOn(22, 'midi');
+      for (let g = 0; g < 4000 && res === null; g++) { if (dock.want?.length) [...dock.want].forEach((n) => noteOn(n.midi, 'midi')); await wait(4); }
+      if (res === null || res >= 100) out(`ERRORE esercizio ${w}: ${res}`); else done++;
+      dock.onDone = null;
+    }
+    if (s.gen) for (let k = 0; k < s.gen[2]; k++) { const st = quiz.active; if (!st) { out('ERRORE quiz ' + w); break; }
+      if (st.q.opts) $(`[data-o="${st.q.a}"]`).click();
+      else { const { names, bass } = st.q.expect, pc = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, v = (n) => ((pc[n[0]] + [...n.slice(1)].reduce((a, c) => a + (c === '#' ? 1 : -1), 0)) % 12 + 12) % 12;
+        let o = names; if (bass) { const j = names.indexOf(bass); o = [...names.slice(j), ...names.slice(0, j)]; } let m = 59; o.forEach((n) => { do m++; while (m % 12 !== v(n)); noteOn(m, 'midi'); }); }
+      if (!st.done) { out(`ERRORE risposta ${w} ${st.q.d}`); break; } gens++; D.querySelector('#extra .acts button')?.click(); await wait(2); }
+    if (s.q) { $(`[data-o="${quiz.active.q.a}"]`).click(); if (!quiz.active.done) out('ERRORE domanda ' + w); qs++; }
+    if (s.lab) { $('#toLab').click(); await wait(30); if (!$('main h1') || $('article')) out('ERRORE lab ' + w); }
+  }
+  out(`esercizi completati ${done}, domande generate ${gens}, domande ${qs}, lezioni segnate ${Object.values(store.done).filter((x) => x.ok).length}`);
+  if (!Q.has('p') || Q.get('p') === 'lab') {
+  for (let i = 0; i < 20; i++) { await go(`#/palestra/${i}`); if (i < 19 && !quiz.active && i < 18) out('ERRORE palestra ' + i); }
+  // improvvisa
+  await go('#/improvvisa'); $('#iGo').click(); await wait(300); if (dock.mode !== 'listen') out('ERRORE giro non partito');
+  noteOn(62, 'touch'); await wait(20); const m1 = $('#iMsg').textContent; noteOn(64, 'touch'); await wait(20); out(`improvvisa: «${m1}» → «${$('#iMsg').textContent}»`);
+  await wait(300); $('#iGo').click(); if (dock.mode !== 'idle') out('ERRORE giro non fermato'); $('#iEx').click(); await wait(100); if (!dock.seq.hands.R) out('ERRORE esempio senza destra'); dock.stop();
+  // componi
+  await go('#/componi'); [64, 65, 67, 69].forEach((m) => noteOn(m, 'touch')); await wait(20); out('componi: ' + $('#cR').textContent); 
+  if (store.draft.mel.length !== 4) out('ERRORE melodia ' + store.draft.mel.length);
+  $('#cK').value = 'Eb'; $('#cK').dispatchEvent(new W.Event('change')); await wait(20); out('trasposta in Mi♭: ' + store.draft.mel.map((x) => x.n).join(' '));
+  $('#cG').click(); await wait(50); dock.stop(); out('proposta: ' + $('#cR').textContent); $('#cSave').click(); if (store.pieces.length !== 1) out('ERRORE salvataggio');
+  $('#cAdd').click(); $('#cDel').click(); $('#cXml').click(); 
+  await go('#/atlante'); let n = 0; for (const o of [...$('#aW').options].map((x) => x.value)) { $('#aW').value = o; $('#aW').dispatchEvent(new W.Event('change')); for (const k of [...$('#aK').options].map((x) => x.value)) { $('#aK').value = k; $('#aK').dispatchEvent(new W.Event('change')); if (!dock.seq?.events.length) out(`ERRORE atlante ${o} ${k}`); n++; } } out('atlante: ' + n + ' voci');
+  await go('#/glossario'); out('glossario: ' + D.querySelectorAll('dt').length); await go('#/tecnica'); await go('#/'); out('home: ' + $('.hero').textContent.replace(/\s+/g, ' ').slice(-60));
+  }
+} catch (e) { out('ERRORE prova ' + e.stack); }
+document.getElementById('o').textContent = log.join('\n') + '\nFINE'; await wait(300); await send(log.join('\n') + '\nFINE'); F.remove(); localStorage.clear();
+</script></html>

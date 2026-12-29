@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Armonia al Piano</title>
+  <meta name="description" content="Impara l'armonia al pianoforte: scale, accordi, gradi, note di passaggio, tecnica, improvvisazione e composizione.">
+  <meta name="theme-color" content="#121316">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Armonia">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="top">
+    <a class="brand" href="#/">Armonia al Piano</a>
+    <nav id="nav" aria-label="Sezioni">
+      <a href="#/">Percorso</a><a href="#/tecnica">Tecnica</a><a href="#/palestra">Palestra</a><a href="#/improvvisa">Improvvisa</a><a href="#/componi">Componi</a><a href="#/atlante">Atlante</a><a href="#/glossario">Glossario</a>
+    </nav>
+    <div class="io"><span id="inStat" class="pill">Tocco e tastiera PC</span><button id="bMic" class="tb" aria-pressed="false">Microfono</button><button id="bSet" class="tb">Opzioni</button></div>
+  </header>
+
+  <main id="page"><p id="load">Preparo il pianoforte…</p></main>
+
+  <section id="dock" aria-label="Tastiera ed esercizi">
+    <div id="bar" hidden>
+      <button class="btn" id="bListen">▶ Ascolta</button>
+      <button class="btn pri" id="bPractice">Suona tu</button>
+      <span id="demoTitle"></span><span id="result" role="status"></span><span class="grow"></span>
+      <select id="handSel" aria-label="Quali mani suoni"><option value="both">Due mani</option><option value="R">Solo destra</option><option value="L">Solo sinistra</option></select>
+      <label class="spd">Velocità <input type="range" id="speed" min="30" max="150" step="5" value="100"><output id="speedOut">100%</output></label>
+      <button class="tg" id="bMetro">Metronomo</button><button class="tg" id="bLoop">Ripeti</button><button class="tg" id="bHints">Aiuti</button><button class="tg" id="bHands">Mani</button>
+    </div>
+    <div id="strip" hidden></div>
+    <div id="piano"></div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="dlg"><form method="dialog">
+    <h2>Opzioni</h2>
+    <label class="chk"><input type="checkbox" id="sOct"> Accetta le note giuste anche in un’altra ottava (utile con tastiere piccole)</label>
+    <label class="chk"><input type="checkbox" id="sMidi"> Fai suonare all’app anche il pianoforte collegato (se la tua tastiera è muta)</label>
+    <label class="chk"><input type="checkbox" id="sBig"> Tastiera più alta</label>
+    <p class="mut">Pianoforte digitale: collegalo via USB con Chrome o Edge, viene riconosciuto da solo. Tastiera del computer: A W S E D F T G Y H U J K = da Do a Do, Z e X cambiano ottava, Spazio ascolta.</p>
+    <p><button type="button" class="lnk" id="sReset">Azzera i progressi</button></p>
+    <menu><button class="btn pri" value="ok">Chiudi</button></menu>
+  </form></dialog>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
