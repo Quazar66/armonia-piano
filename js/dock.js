@@ -44,8 +44,8 @@ function fillFingers(evs, hand) {
     }
   });
   if (groups.some((e) => e.notes.some((n) => !n.finger))) {
-    const copy = groups.map((e) => e.notes.map((n) => ({ midi: n.midi })));
-    assignFingering(copy, hand);
+    const copy = groups.map((e) => e.notes.map((n) => ({ midi: n.midi, dur: n.dur / 4 })));
+    assignFingering(copy, hand, groups.map((e) => e.t / 4)); // tempi in semibrevi
     groups.forEach((e, i) => e.notes.forEach((n, j) => { if (!n.finger) n.finger = copy[i][j].finger; }));
   }
 }

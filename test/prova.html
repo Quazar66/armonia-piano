@@ -45,6 +45,8 @@ try {
   $('#cG').click(); await wait(50); dock.stop(); out('proposta: ' + $('#cR').textContent); $('#cSave').click(); if (store.pieces.length !== 1) out('ERRORE salvataggio');
   $('#cAdd').click(); $('#cDel').click(); $('#cXml').click(); 
   await go('#/atlante'); let n = 0; for (const o of [...$('#aW').options].map((x) => x.value)) { $('#aW').value = o; $('#aW').dispatchEvent(new W.Event('change')); for (const k of [...$('#aK').options].map((x) => x.value)) { $('#aK').value = k; $('#aK').dispatchEvent(new W.Event('change')); if (!dock.seq?.events.length) out(`ERRORE atlante ${o} ${k}`); n++; } } out('atlante: ' + n + ' voci');
+  await go('#/sigle'); for (const s of ['Cm9', 'Sol7/Si', 'F#m7b5', 'Bb7#9']) { $('#sT').value = s; $('#sT').dispatchEvent(new W.Event('input')); if (!$('.tones') || !dock.seq) out('ERRORE sigla ' + s); }
+  const ns = D.querySelectorAll('[data-q]').length; for (let i = 0; i < ns; i++) { D.querySelectorAll('[data-q]')[i].click(); if (!dock.seq?.events.length) out('ERRORE sigla ' + i); } $('#sNb').click(); out(`sigle: ${ns}, napoletana ${$('#sNi b').textContent}`); dock.stop();
   await go('#/glossario'); out('glossario: ' + D.querySelectorAll('dt').length); await go('#/tecnica'); await go('#/'); out('home: ' + $('.hero').textContent.replace(/\s+/g, ' ').slice(-60));
   }
 } catch (e) { out('ERRORE prova ' + e.stack); }

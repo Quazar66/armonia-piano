@@ -8,6 +8,7 @@ import { Dock } from './dock.js';
 import { GEN, GYM, Quiz } from './palestra.js';
 import { makePiano } from './piano.js';
 import { MidiInput, MicInput } from './input.js';
+import { sigle } from './sigle.js';
 import { atlante, improvvisa, componi, glossario, circle } from './lab.js';
 
 const $ = (s) => document.querySelector(s);
@@ -141,7 +142,7 @@ function route() {
   });
   const pr = env.preset; env.preset = null;
   page = a === 'l' ? lesson(b, c) : a === 'tecnica' ? home('tecnica') : a === 'palestra' ? palestra(b) : a === 'improvvisa' ? improvvisa(main, env, pr)
-    : a === 'componi' ? componi(main, env) : a === 'atlante' ? atlante(main, env) : a === 'glossario' ? glossario(main) : home('armonia');
+    : a === 'componi' ? componi(main, env) : a === 'atlante' ? atlante(main, env) : a === 'sigle' ? sigle(main, env) : a === 'glossario' ? glossario(main) : home('armonia');
 }
 
 // ---------------- note in arrivo: tocco, tastiera del PC, MIDI, microfono ----------------

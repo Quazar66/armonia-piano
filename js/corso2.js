@@ -5,7 +5,7 @@ export default [
     { h: 'Tre note a distanza di terza', p: 'Prendi una nota, salta la successiva, prendi la terza, salta, prendi la quinta: ecco una <b>triade</b>. Le tre note si chiamano <b>fondamentale</b>, <b>terza</b> e <b>quinta</b>.', demo: { title: 'Do maggiore, nota per nota', bpm: 66, r: 'C4:1 E4:3 G4:5 C4:1+E4:3+G4:5/3', l: '', ch: 'C@6' } },
     { h: 'Un solo tasto cambia l’umore', p: 'Maggiore: 4 + 3 semitoni. Minore: 3 + 4. La differenza è tutta nella <b>terza</b>, il dito in mezzo. Ascolta Do, poi Do minore.', demo: { title: 'Maggiore e minore', bpm: 56, r: 'C4+E4+G4/2 C4+Eb4+G4/2 | F4+A4+C5/2 F4+Ab4+C5/2 | G4+B4+D5/2 G4+Bb4+D5/2', l: '', ch: 'C@2 Cm@2 F@2 Fm@2 G@2 Gm@2' } },
     { h: 'Con la sinistra', p: 'Stesso accordo, dita 5-3-1. Premi le tre note insieme, lasciando cadere il peso del braccio.', demo: { title: 'Triadi, sinistra', bpm: 56, r: '', l: 'C3+E3+G3/2 F3+A3+C4/2 G3+B3+D4/2 C3+E3+G3/2', ch: 'C@2 F@2 G@2 C@2' } },
-    { h: 'Trovali tu', p: 'Le sigle: la lettera da sola è maggiore, con «m» è minore.', gen: ['triSu', { q: ['', 'm'], keys: ['C', 'F', 'G', 'D', 'A', 'E'] }, 6] },
+    { h: 'Trovali tu', p: 'Le sigle: la lettera da sola è maggiore, con «m» è minore. Tutte le altre sono spiegate in <a href="#/sigle">Sigle</a>.', gen: ['triSu', { q: ['', 'm'], keys: ['C', 'F', 'G', 'D', 'A', 'E'] }, 6] },
     { h: 'A orecchio', gen: ['triOr', { q: ['', 'm'] }, 5] },
     { h: 'Da ricordare', rule: 'Triade = fondamentale + terza + quinta. Terza maggiore (4 semitoni) = accordo maggiore; terza minore (3) = accordo minore.' },
   ] },

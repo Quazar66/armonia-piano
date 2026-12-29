@@ -2,6 +2,7 @@
 <script type="module">
 import P1 from '../js/corso1.js'; import P2 from '../js/corso2.js'; import P3 from '../js/corso3.js'; import TEC from '../js/tecnica.js';
 import * as T from '../js/theory.js'; import { build, parseVoice } from '../js/dock.js'; import { GEN, GYM } from '../js/palestra.js';
+import { parse, info, napoletana, SIGLE } from '../js/sigle.js';
 import { STYLES, PROGS, NEXT, leftHand, propose, analyze, musicXML } from '../js/arrangia.js';
 const out = [], err = (m) => out.push('ERRORE ' + m), warn = (m) => out.push('avviso ' + m);
 let demos = 0, steps = 0, lessons = 0; const ids = new Set();
@@ -43,6 +44,18 @@ if (T.chord('G7').names.join() !== 'G,B,D,F' || T.chord('Bdim').names.join() !==
 if (T.armature('Db', 'magg') !== -5 || T.armature('B', 'magg') !== 5 || T.armature('G#', 'min') !== 5) err('armature');
 for (const r of ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']) for (const q in T.QUAL) try { T.chord(r + q); } catch (x) { err(`accordo ${r + q}: ${x.message}`); }
 for (const g of GYM) for (const x of g.it) for (let i = 0; i < 300; i++) try { const q = GEN[x[1]](x[2]); if (q.opts && (q.opts[q.a] === undefined || new Set(q.opts).size !== q.opts.length)) err('opzioni ' + x[0]); if (!q.opts && !q.expect) err('vuota ' + x[0]); } catch (e) { err(`${x[0]}: ${e.message}`); break; }
+// sigle: ogni grafia si rilegge, note giuste, mano destra entro l'ottava, dita in ordine
+let nsig = 0;
+for (const r of ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']) for (const q of Object.values(SIGLE)) {
+  for (const a of [q.k, ...q.a]) for (const w of [r, T.it(r)]) { const p = parse(w + a); if (p?.root !== r || p.q !== q.k) err(`sigla ${w + a} letta ${JSON.stringify(p)}`); }
+  for (const b of [r, T.up(r, 7, 4), T.up(r, 10, 6)]) try { nsig++; const x = info({ root: r, q: q.k, bass: b }), R = parseVoice(x.demo.r, 'R');
+    if (x.rm.at(-1) - x.rm[0] > 12 || x.lm >= x.rm[0]) err(`sigla ${x.en}: mano ${x.lm} ${x.rm}`); checkHand(R.evs, 'R', x.en); build(x.demo);
+    if (T.QUAL[q.k] && T.chord(r + q.k).names.join() !== x.tones.map((t) => t.name).join()) err(`sigla ${x.en}: note diverse dall'Atlante`);
+  } catch (e) { err(`sigla ${r}${q.k}/${b}: ${e.message}`); } }
+for (const [s, w] of [['Fadd9', 'F add9 F'], ['Solm7/Sib', 'G m7 Bb'], ['C6/9', 'C 69 C'], ['Bb9', 'Bb 9 Bb'], ['F♯ø', 'F# m7b5 F#'], ['Dom7', 'C m7 C'], ['Am', 'A m A'], ['CM7', 'C maj7 C'], ['Cm7', 'C m7 C'], ['G7(b9)', 'G 7b9 G'], ['C/Re', 'C  D']]) { const p = parse(s); if (!p || `${p.root} ${p.q} ${p.bass}` !== w) err(`lettura ${s}: ${JSON.stringify(p)}`); }
+for (const s of ['', 'xyz', 'H7', 'C77', 'constructor']) if (parse(s)) err('sigla accettata: ' + s);
+if (info(parse('C13')).tones.map((t) => t.name).join() !== 'C,E,G,Bb,D,A' || info(parse('A7#9')).tones.at(-1).name !== 'B#') err('note sigle');
+for (const k of ['A', 'D', 'E', 'G', 'C']) { const x = napoletana(k), b = build(x.demo); checkHand(parseVoice(x.demo.r, 'R').evs, 'R', 'napoletana ' + k); b.events.forEach((e) => { if (e.attack.some((n) => ![...e.chord.c.pcs].includes(T.mod(n.midi, 12)))) err('napoletana ' + k); const l = e.attack.filter((n) => n.hand === 'L')[0].midi; if (e.attack.some((n) => n.hand === 'R' && n.midi <= l)) err('napoletana mani ' + k); }); }
 let mel = 0, tags = {};
 for (const mode of ['magg', 'min']) for (const k of T.KEYS[mode]) { for (const g in NEXT[mode]) NEXT[mode][g].forEach((x) => T.degree(k, mode, x));
   for (const p of PROGS[mode]) { const degs = p[1].split(' '), sy = degs.map((g) => T.degree(k, mode, g));
@@ -51,5 +64,5 @@ for (const mode of ['magg', 'min']) for (const k of T.KEYS[mode]) { for (const g
       const xml = new DOMParser().parseFromString(musicXML({ title: 'a & b', key: k, mode, bpm: 80, degs, r: m.map((x) => x.n + '/' + x.d).join(' '), l }), 'text/xml'); if (xml.querySelector('parsererror')) err('xml');
       xml.querySelectorAll('measure').forEach((me) => { for (const st of ['1', '2']) { let u = 0; me.querySelectorAll('note').forEach((n) => { if (n.querySelector('staff').textContent === st && !n.querySelector('chord')) u += +n.querySelector('duration').textContent; }); if (u !== 8) err(`xml battuta ${u}`); } });
     } catch (x) { err(`${k} ${mode} ${p[0]} ${s}: ${x.message}`); } } }
-document.getElementById('o').textContent = `lezioni ${lessons}, passi ${steps}, esempi ${demos}, melodie ${mel} ${JSON.stringify(tags)}\nerrori ${out.filter((x) => x[0] === 'E').length}\n` + [...new Set(out)].join('\n') + '\nFINE';
+document.getElementById('o').textContent = `sigle ${nsig}, lezioni ${lessons}, passi ${steps}, esempi ${demos}, melodie ${mel} ${JSON.stringify(tags)}\nerrori ${out.filter((x) => x[0] === 'E').length}\n` + [...new Set(out)].join('\n') + '\nFINE';
 </script></html>

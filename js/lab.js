@@ -301,6 +301,7 @@ Legato|Note unite senza silenzio in mezzo.
 Modulazione|Passaggio da una tonalità a un’altra dentro il brano.
 Mordente|Alternanza rapidissima: nota, vicina, nota.
 Motivo|La più piccola idea riconoscibile di un brano.
+Nona|La seconda un’ottava sopra. Un 9 nella sigla comprende anche la settima; add9 no.
 Nota di passaggio|Nota estranea che collega di grado due note reali diverse, nella stessa direzione.
 Nota di volta|Nota estranea che si allontana di grado da una nota reale e ci ritorna.
 Nota estranea|Nota della melodia che non appartiene all’accordo del momento.
@@ -317,7 +318,10 @@ Semitono|La distanza più piccola: dal tasto a quello subito vicino.
 Sensibile|Il 7° grado a un semitono dalla tonica: vuole salire.
 Settima|Quarta nota aggiunta a una triade; oppure l’intervallo di sette gradi.
 Sfuggita|Nota estranea presa di grado e lasciata di salto.
+Sesta napoletana|Accordo maggiore sul secondo grado abbassato, in primo rivolto, prima della dominante. In La minore: Si♭/Re.
+Sigla|Lettera e simboli scritti sopra il rigo che indicano l’accordo, per esempio Dm7.
 Sincope|Nota che comincia sul debole e si prolunga sul forte.
+Sospeso (sus)|Accordo in cui la quarta o la seconda prende il posto della terza.
 Sostituzione|Cambio di dito su un tasto tenuto premuto.
 Sottodominante|Il IV grado e la sua funzione: allontanarsi da casa.
 Tonica|Il I grado: la casa, il punto di riposo.
@@ -326,7 +330,7 @@ Trillo|Alternanza veloce e continua fra una nota e la superiore.
 Tritono|Intervallo di tre toni (6 semitoni), instabile: il motore della settima di dominante.
 Voci guida|Terza e settima di un accordo: bastano loro a farne sentire il tipo.`.split('\n').map((l) => l.split('|'));
 export function glossario(el) {
-  el.innerHTML = '<h1>Glossario</h1><input id="gQ" class="search" type="search" placeholder="Cerca una parola" aria-label="Cerca nel glossario"><dl id="gL"></dl>';
+  el.innerHTML = '<h1>Glossario</h1><p>Per leggere Dm7, sus4, 7♭9 e le altre sigle apri <a href="#/sigle">Sigle degli accordi</a>.</p><input id="gQ" class="search" type="search" placeholder="Cerca una parola" aria-label="Cerca nel glossario"><dl id="gL"></dl>';
   const draw = (q) => { el.querySelector('#gL').innerHTML = G.filter(([a, b]) => `${a} ${b}`.toLowerCase().includes(q)).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('') || '<dd>Nessuna voce trovata.</dd>'; };
   el.querySelector('#gQ').oninput = (e) => draw(e.target.value.trim().toLowerCase());
   draw('');

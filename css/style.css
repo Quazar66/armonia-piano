@@ -73,6 +73,10 @@ input[type=number] { width: 90px; } .title { font-family: var(--serif); font-siz
 .search { width: min(100%, 360px); margin: 8px 0; }
 dl { display: grid; grid-template-columns: minmax(130px, 210px) minmax(0, 60ch); gap: 0 20px; margin: 0; } dt, dd { margin: 0; padding: 7px 0; border-top: 1px solid var(--line); } dt { font-weight: 600; }
 
+.sig { max-width: 700px; min-height: 9em; scroll-margin-top: 8px; } .sech { margin-top: 28px; }
+.tones { display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; margin: 8px 0 10px; padding: 0; } .tones li { display: grid; } .tones b { font-size: 1.15rem; } .tones span { color: var(--ch); font-weight: 600; } .tones small { color: var(--mut); }
+.flds .search { margin: 0; width: 200px; } .search[aria-invalid=true] { border-color: var(--bad); }
+
 .circle { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; } .circle svg { width: 290px; max-width: 100%; } .circle p { max-width: 26ch; }
 .ring { fill: none; stroke: var(--line); } .cq { cursor: pointer; } .cq circle { fill: #fff; stroke: #aab3bb; } .cq.on circle { fill: var(--ink); } .cq.on text { fill: #fff; }
 .cq text { text-anchor: middle; font-size: 13px; font-weight: 600; fill: var(--ink); } .cq.min text { font-size: 10px; } .cq .nn { font-size: 9px; font-weight: 400; }
