@@ -10,6 +10,7 @@ import { makePiano } from './piano.js';
 import { MidiInput, MicInput } from './input.js';
 import { sigle } from './sigle.js';
 import { schemi } from './schemi.js';
+import './schemi2.js';
 import { atlante, improvvisa, componi, glossario, circle } from './lab.js';
 
 const $ = (s) => document.querySelector(s);
@@ -82,7 +83,7 @@ function lesson(id, i) {
   if (s.demo) dock.load({ mov: MOV.has(id), ...s.demo });
   else if (!s.show) piano.setRange(48, 84);
   const x = $('#extra');
-  if (s.fig) schemi($('#figs'), env, s.fig);
+  if (s.fig) schemi($('#figs'), env, s.fig, s.demo);
   if (s.circle) circle(x, env);
   if (s.q) quiz.ask(x, { ...s.q }, () => {});
   if (s.gen) series(x, s.gen[0], s.gen[1], s.gen[2]);

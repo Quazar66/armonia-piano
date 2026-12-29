@@ -22,7 +22,7 @@ poi «Installa app» o «Aggiungi alla schermata Home».
 - **Componi**: accordi con suggerimenti, melodia nota a nota con analisi (reale, passaggio, volta...), salvataggio,
   esportazione MusicXML da aprire in Piano Spartiti.
 - **Atlante**: tutte le scale maggiori e minori con le dita, accordi e rivolti. **Glossario**: termini.
-- **Schemi**: figure calcolate dalla teoria per scale, gradi, intervalli, rivolti, armature e quinte; si toccano per ascoltare. Nei passi: `fig: [['tipo', {…}]]`.
+- **Schemi**: figure in tutte le parti del corso, calcolate dalla teoria (scale, intervalli, accordi, gradi, funzioni) o ricavate dall’esempio del passo (voci, melodia, battiti, dita); si toccano per ascoltare. Nei passi: `fig: [['tipo', {…}]]`.
 - **Movimento**: mani a contorno, senza ombre, che si muovono di continuo, dito protagonista colorato, frecce, moviola e spiegazione del gesto (passaggio e scavalco del
   pollice, volta, contrazione, espansione, cambio dito, salto). Si apre da sola nelle lezioni in cui il gesto conta; altrove c'è il pulsante.
 - **Sigle**: guida alla lettura delle sigle (triadi, sus, add, settime, none, undicesime, tredicesime, alterati, barra) e sesta napoletana.
@@ -47,6 +47,7 @@ js/dock.js                   lettore, esercizio "Suona tu", striscia delle note
 js/palestra.js               domande ed esercizi generati
 js/arrangia.js               accompagnamenti, analisi e proposta di melodie, MusicXML
 js/schemi.js                 schemi delle lezioni (tastiere, tabelle, rigo) in SVG
+js/schemi2.js                altri schemi: accordi, funzioni, voci, melodia, ritmo, diteggiatura
 js/movimento.js              posizione di mano e dita nel tempo e riconoscimento dei gesti
 js/sigle.js                  lettura delle sigle degli accordi
 js/lab.js                    Atlante, Improvvisa, Componi, circolo delle quinte, Glossario

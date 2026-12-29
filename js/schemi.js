@@ -4,10 +4,10 @@ import * as T from './theory.js';
 import * as audio from './audio.js';
 
 const NAT = [0, 2, 4, 5, 7, 9, 11], BLACK = new Set([1, 3, 6, 8, 10]);
-const cap = (s) => s[0].toUpperCase() + s.slice(1);
-const isB = (m) => BLACK.has(T.mod(m, 12));
-const svg = (w, h, label, body) => `<svg${w > 420 ? ' class="wide"' : ''} viewBox="0 0 ${w} ${h}" style="max-width:${w}px" role="img" aria-label="${label}">${body}</svg>`;
-const txt = (x, y, s, c = '') => `<text x="${x}" y="${y}" class="${c}">${s}</text>`;
+export const cap = (s) => s[0].toUpperCase() + s.slice(1);
+export const isB = (m) => BLACK.has(T.mod(m, 12));
+export const svg = (w, h, label, body) => `<svg${w > 420 ? ' class="wide"' : ''} viewBox="0 0 ${w} ${h}" style="max-width:${w}px" role="img" aria-label="${label}">${body}</svg>`;
+export const txt = (x, y, s, c = '') => `<text x="${x}" y="${y}" class="${c}">${s}</text>`;
 
 // ---------------- nomi degli intervalli ----------------
 const NUM = ['unisono', 'seconda', 'terza', 'quarta', 'quinta', 'sesta', 'settima', 'ottava'];
@@ -22,8 +22,8 @@ export function interval(a, b) {
 const sem = (n) => `${n} ${n === 1 ? 'semitono' : 'semitoni'}`;
 
 // ---------------- tastiera piccola ----------------
-const W = 40, KH = 104, BH = 62, PAD = 6;
-function keys(lo, hi, top) {
+export const W = 40, KH = 104, BH = 62, PAD = 6;
+export function keys(lo, hi, top) {
   while (isB(lo)) lo--; while (isB(hi)) hi++;
   const whites = []; for (let m = lo; m <= hi; m++) if (!isB(m)) whites.push(m);
   const x = (m) => (isB(m) ? PAD + (whites.indexOf(m - 1) + 1) * W : PAD + (whites.indexOf(m) + 0.5) * W);
@@ -31,7 +31,7 @@ function keys(lo, hi, top) {
   for (let m = lo; m <= hi; m++) if (isB(m)) s += `<rect class="kb" x="${x(m) - 12}" y="${top}" width="24" height="${BH}"/>`;
   return { s, x, w: whites.length * W + PAD * 2, y: (m) => top + (isB(m) ? BH - 15 : KH - 18) };
 }
-const dot = (K, m, t, c = '') => `<circle class="dot ${c}" cx="${K.x(m)}" cy="${K.y(m)}" r="${isB(m) ? 10.5 : 13}"/>${txt(K.x(m), K.y(m) + 5, t, 'dt')}`;
+export const dot = (K, m, t, c = '') => `<circle class="dot ${c}" cx="${K.x(m)}" cy="${K.y(m)}" r="${isB(m) ? 10.5 : 13}"/>${txt(K.x(m), K.y(m) + 5, t, 'dt')}`;
 const arc = (x1, x2, y, h, c) => `<path class="${c}" d="M${x1} ${y} Q${(x1 + x2) / 2} ${y - h * 2} ${x2} ${y}"/>`;
 
 const seqOf = (ms, d = 0.45) => ms.map((m, i) => [[m], i * d, d + 0.15]);
@@ -177,20 +177,27 @@ const CLEF = 'M1 4C-5 3-5-6 2-6.5C11-7 12 8 1 10C-10 11-15-2-7-13C-2-20 6-25 5-3
 const staff = (w) => [0, 1, 2, 3, 4].map((i) => `<path class="sl" d="M4 ${38 + i * 10} H${w - 2}"/>`).join('') + `<path class="clef" transform="translate(28 68)" d="${CLEF}"/><circle cx="24.5" cy="87" r="3.2" class="hd"/>`;
 
 export const FIGS = Object.keys(F);
+/** aggiunge altri tipi di schema (vedi schemi2.js) */
+export function add(more) { Object.assign(F, more); FIGS.push(...Object.keys(more)); }
 export function draw(kind, o = {}) {
   if (!F[kind]) throw new Error(`Schema sconosciuto: ${kind}`);
   return F[kind](o);
 }
 
 /** mette in pagina gli schemi di un passo */
-export function schemi(el, env, list) {
+export function schemi(el, env, list, demo) {
   const run = (seq) => { audio.initAudio(); env.dock.stop(); audio.stopAll(); seq.forEach(([ms, at, d]) => audio.playAll(ms, d, 0.65, at)); };
   const mark = (N) => { const m = N.map((n) => n.midi); if (!env.dock.seq) env.piano.setRange(Math.min(...m) - 8, Math.max(...m) + 8); env.piano.setMarks(N.map((n) => ({ midi: n.midi, kind: 'ch', text: n.it }))); };
   const mount = (box, kind, o) => {
-    const f = draw(kind, o);
+    const f = draw(kind, { demo, ...o });
     box.innerHTML = `${f.h}<figcaption>${f.c}${f.play ? ' <button class="lnk" data-play>Ascolta</button>' : ''}</figcaption>`;
     const p = box.querySelector('[data-play]');
     if (p) p.onclick = () => { run(f.play); mark(f.marks); };
+    box.querySelectorAll('.snd').forEach((g) => {
+      const go = () => { const N = g.dataset.n.split(' ').map(T.note); box.querySelectorAll('.snd.sel').forEach((e) => e.classList.remove('sel')); g.classList.add('sel'); run([[N.map((n) => n.midi), 0, 1.5]]); mark(N); };
+      g.onclick = go;
+      g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+    });
     box.querySelectorAll('.iv').forEach((g) => {
       const go = () => {
         const A = T.note('C4'), B = T.note(g.dataset.b), v = interval('C4', g.dataset.b);
@@ -202,7 +209,7 @@ export function schemi(el, env, list) {
       if (g.tagName !== 'BUTTON') g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
     });
   };
-  el.classList.toggle('duo', list.length === 2 && list.every(([k]) => k === 'intervallo'));
+  el.classList.toggle('duo', list.length === 2 && list.every(([k]) => k === 'intervallo' || k === 'accordo'));
   list.forEach(([kind, o = {}]) => {
     const fig = document.createElement('figure');
     fig.className = 'fig';

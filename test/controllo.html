@@ -3,12 +3,12 @@
 import P1 from '../js/corso1.js'; import P2 from '../js/corso2.js'; import P3 from '../js/corso3.js'; import TEC from '../js/tecnica.js';
 import * as T from '../js/theory.js'; import { build, parseVoice } from '../js/dock.js'; import { GEN, GYM } from '../js/palestra.js';
 import { parse, info, napoletana, SIGLE } from '../js/sigle.js';
-import { draw, interval, scaleNotes, FIGS } from '../js/schemi.js';
+import { draw, interval, scaleNotes, FIGS } from '../js/schemi.js'; import '../js/schemi2.js';
 import { track, pose, whiteX } from '../js/movimento.js';
 import { STYLES, PROGS, NEXT, leftHand, propose, analyze, musicXML } from '../js/arrangia.js';
 const out = [], err = (m) => out.push('ERRORE ' + m), warn = (m) => out.push('avviso ' + m);
 const usate = new Set(['tutte']); let nfig = 0;
-const bene = (f, w) => { if (/undefined|NaN|Infinity/.test(f.h + f.c)) err(`schema ${w}: valore mancante`); const box = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(f.h); if (box) for (const m of f.h.matchAll(/<(?:text|rect|circle)[^>]*?(?:c?x)="(-?[\d.]+)"[^>]*?(?:c?y)="(-?[\d.]+)"/g)) if (+m[1] < 0 || +m[1] > +box[1] || +m[2] < 0 || +m[2] > +box[2]) err(`schema ${w}: elemento fuori ${m[0].slice(0, 60)}`); };
+const bene = (f, w) => { if (/undefined|NaN|Infinity/.test(f.h + f.c)) err(`schema ${w}: valore mancante`); const box = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(f.h); if (box) for (const m of f.h.matchAll(/<(?:text|rect|circle)(?![^>]*rotate)[^>]*? (?:c?x)="(-?[\d.]+)"[^>]*? (?:c?y)="(-?[\d.]+)"/g)) if (+m[1] < 0 || +m[1] > +box[1] || +m[2] < 0 || +m[2] > +box[2]) err(`schema ${w}: elemento fuori ${m[0].slice(0, 60)}`); };
 let demos = 0, steps = 0, lessons = 0; const ids = new Set();
 const checkHand = (evs, h, w) => evs.forEach((e) => { // dita crescenti con l'altezza (destra), decrescenti (sinistra), mai ripetute
   const f = e.notes.map((n) => n.finger);
@@ -23,7 +23,7 @@ for (const p of [...P1, ...P2, ...P3, ...TEC]) for (const l of p.lessons) {
     try {
       if (s.show) s.show.split(' ').forEach((x) => T.note(x.split('=')[0]));
       if (s.q && (!(s.q.a >= 0) || new Set(s.q.opts).size !== s.q.opts.length)) err(w + ' domanda');
-      if (s.fig) s.fig.forEach(([k, o]) => { nfig++; usate.add(k); if (k === 'tutte') { o.t.forEach((t) => T.KEYS[o.t[0] === 'magg' ? 'magg' : 'min'].forEach((x) => bene(draw('scala', { k: x, t }), `${w} ${x} ${t}`))); return; } bene(draw(k, o), `${w} ${k}`); });
+      if (s.fig) s.fig.forEach(([k, o]) => { nfig++; usate.add(k); if (k === 'tutte') { o.t.forEach((t) => T.KEYS[o.t[0] === 'magg' ? 'magg' : 'min'].forEach((x) => bene(draw('scala', { k: x, t }), `${w} ${x} ${t}`))); return; } bene(draw(k, { demo: s.demo, ...o }), `${w} ${k}`); });
       if (s.gen && !GEN[s.gen[0]]) err(w + ' generatore');
       if (s.demo) { demos++; const d = s.demo, b = build(d), R = parseVoice(d.r, 'R'), L = parseVoice(d.l, 'L'), cl = b.chords.reduce((a, c) => a + c.dur, 0);
         if (R.len && L.len && Math.abs(R.len - L.len) > .01) err(`${w} durate destra ${R.len} sinistra ${L.len}`);
